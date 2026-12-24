@@ -33,7 +33,18 @@ public final class Tour {
         script();
         TickEvent.ClientTickEvent.Post.BUS.addListener(e -> {
             if (MC.player == null || MC.screen != null && MC.player.tickCount < 40) {
-                if (++idle > 6000) finish();
+                if (++idle % 100 == 0) System.out.println("TOUR waiting on " + MC.screen);
+                if (idle == 200 && MC.player == null) {
+                    try {
+                        MC.createWorldOpenFlows().openWorld("tour", () -> System.out.println("TOUR world refused"));
+                    } catch (Throwable t) {
+                        t.printStackTrace();
+                    }
+                }
+                if (idle > 200 && idle % 60 == 0 && MC.screen instanceof net.minecraft.client.gui.screens.ConfirmScreen c)
+                    c.children().stream().filter(b -> b instanceof net.minecraft.client.gui.components.Button).findFirst()
+                        .ifPresent(b -> ((net.minecraft.client.gui.components.Button) b).onPress(new net.minecraft.client.input.KeyEvent(257, 0, 0)));
+                if (idle > 2400) finish();
                 return;
             }
             if (MC.screen != null) MC.setScreen(null);
@@ -46,6 +57,8 @@ public final class Tour {
     }
 
     private static void finish() {
+        if (!STEPS.isEmpty()) System.out.println("TOUR FAIL never got into the world");
+        idle = Integer.MIN_VALUE;
         System.out.println("TOUR END");
         MC.stop();
     }

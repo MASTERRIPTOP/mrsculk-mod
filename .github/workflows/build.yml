@@ -4,7 +4,7 @@ on:
     branches: [main, v1]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -38,8 +38,8 @@ jobs:
           printf 'renderDistance:6\nmaxFps:30\nonboardAccessibility:false\ntutorialStep:none\nskipMultiplayerWarning:true\npauseOnLostFocus:false\nlang:ru_ru\nguiScale:2\nsoundCategory_master:0.0\n' > run/options.txt
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 > /dev/null
           LIBGL_ALWAYS_SOFTWARE=1 timeout 1200 xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runClient -Ptour > client.log 2>&1 || true
-          grep -E 'TOUR|mrsculk.*(ERROR|WARN)|/ERROR\]|Exception|Caused by' client.log | head -120
-          grep -q 'TOUR END' client.log && ! grep -q 'TOUR FAIL' client.log
+          grep -E 'TOUR|mrsculk.*(ERROR|WARN)|/ERROR\]|quickPlay|QuickPlay|Exception|Caused by' client.log | head -120
+          grep -q 'TOUR END' client.log && ! grep -q 'TOUR FAIL' client.log && [ $(grep -c 'TOUR PASS' client.log) -ge 25 ]
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -48,3 +48,13 @@ jobs:
             run/screenshots
             client.log
             server.log
+      # Results also go to a throwaway branch, always a single commit.
+      - name: Publish results
+        if: always()
+        run: |
+          mkdir -p /tmp/out && cp build/libs/*.jar client.log server.log /tmp/out/ || true
+          cp -r run/screenshots /tmp/out/ || true
+          cp -r run/crash-reports /tmp/out/ || true
+          cd /tmp/out && git init -q -b ci-output && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Results of ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-output
