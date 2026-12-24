@@ -25,7 +25,14 @@ final class Items {
     static final List<String> IDS = List.of("warden_core", "implant_table", "infection_heart", "boss_spawn_egg", "soul_blade", "soul_scythe", "soul_maul");
 
     static String id(ItemStack s) {
-        return s == null || s.isEmpty() ? "" : s.getPersistentDataContainer().getOrDefault(Main.key("id"), PersistentDataType.STRING, "");
+        if (s == null || s.isEmpty()) return "";
+        String id = s.getPersistentDataContainer().get(Main.key("id"), PersistentDataType.STRING);
+        if (id != null) return id;
+        // Items made by a loot table carry only the look.
+        ItemMeta m = s.getItemMeta();
+        if (m == null || !m.hasItemModel()) return "";
+        var model = m.getItemModel();
+        return model.getNamespace().equals("mrsculk") && IDS.contains(model.getKey()) ? model.getKey() : "";
     }
 
     static boolean isWeapon(String id) {

@@ -35,7 +35,7 @@ repositories {
 }
 
 dependencies {
-    implementation minecraft.dependency('net.minecraftforge:forge:1.21.11-61.1.9')
+    implementation minecraft.dependency('net.minecraftforge:forge:1.21.11-61.2.6')
     annotationProcessor 'net.minecraftforge:eventbus-validator:7.0.1'
 }
 

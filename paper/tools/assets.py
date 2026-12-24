@@ -10,6 +10,7 @@ def item(n): J(A+f'items/{n}.json',{"model":{"type":"minecraft:model","model":f"
 for n in('warden_core','soul_blade','soul_scythe','soul_maul','boss_spawn_egg'):
     tex(f'item/{n}.png',n); item(n); shutil.copytree if 0 else None
     os.makedirs(A+'models/item',exist_ok=True); shutil.copy(F+f'assets/mrsculk/models/item/{n}.json',A+f'models/item/{n}.json')
+tex('mob_effect/infection.png','skin'); item('skin'); J(A+'models/item/skin.json',{"parent":"minecraft:item/generated","textures":{"layer0":"mrsculk:item/skin"}})
 os.makedirs(A+'textures/block',exist_ok=True)
 for n in('infection_heart','implant_table_top','implant_table_side','implant_table_bottom'): shutil.copy(F+f'assets/mrsculk/textures/block/{n}.png',A+f'textures/block/{n}.png')
 for n in('implant_table','infection_heart'):
@@ -86,7 +87,7 @@ J(D+LT+'one_book.json',{"type":"minecraft:chest","pools":[{"rolls":1,"entries":b
 for n in('worldgen/structure/lab.json','worldgen/structure_set/lab.json','worldgen/template_pool/lab.json'):
     os.makedirs(os.path.dirname(D+'data/mrsculk/'+n),exist_ok=True); shutil.copy(F+'data/mrsculk/'+n,D+'data/mrsculk/'+n)
 # lab: same rooms, with the two modded blocks as vanilla blocks under displays
-src=open('/tmp/assets.py').read(); a=src.index('# lab NBT'); b=src.index('# preview sheet'); lab=src[a:b]
+src=open(os.path.dirname(os.path.abspath(__file__))+'/lab.py').read(); a=src.index('# lab NBT'); b=src.index('# preview sheet'); lab=src[a:b]
 lab=lab.replace("'mrsculk:implant_table'","'lodestone'").replace("'mrsculk:infection_heart'","'sculk_catalyst',{\"bloom\":\"false\"}").replace('"entities":[]','"entities":ENT')
 lab=lab.replace("D+'structure","OUT+'structure")
 lab=lab.replace("t,p=payload({\"DataVersion","""class Dbl(float): pass

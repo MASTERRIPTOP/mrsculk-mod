@@ -313,7 +313,7 @@ public final class SelfTest {
             check("lab generates with its table", t.isPresent(), t);
             t.ifPresent(d -> { Location l = d.getLocation().add(0, -0.5, -4.5); l.setYaw(0); l.setPitch(5); p.teleport(l); });
             var items = Bukkit.getLootTable(Main.key("chests/lab_core")).populateLoot(new java.util.Random(), new org.bukkit.loot.LootContext.Builder(p.getLocation()).build());
-            check("lab chest holds a Core", items.stream().anyMatch(i -> Items.id(i).equals("warden_core")), items.size());
+            check("lab chest holds a Core", items.stream().anyMatch(i -> Items.id(i).equals("warden_core")), items.stream().map(i -> i.getType() + ":" + Items.id(i)).toList());
         });
         shot("40_lab");
         step(20, p -> System.out.println("TOUR END"));

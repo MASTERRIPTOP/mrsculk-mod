@@ -61,7 +61,7 @@ final class Form {
         return pdc(p).getOrDefault(Main.key(k), PersistentDataType.INTEGER, def);
     }
 
-    static void num(Player p, String k, double v) {
+    static void put(Player p, String k, double v) {
         pdc(p).set(Main.key(k), PersistentDataType.INTEGER, (int) Math.round(v));
     }
 
@@ -86,7 +86,7 @@ final class Form {
     }
 
     static void addSouls(Player p, int n) {
-        num(p, "souls", Math.clamp(souls(p) + n, 0, Main.cfg().getInt("max-souls")));
+        put(p, "souls", Math.clamp(souls(p) + n, 0, Main.cfg().getInt("max-souls")));
     }
 
     static boolean spend(Player p, int cost) {
@@ -126,10 +126,10 @@ final class Form {
     }
 
     static void become(Player p) {
-        num(p, "on", 1);
-        num(p, "mass", 0);
+        put(p, "on", 1);
+        put(p, "mass", 0);
         core(p, coreMax());
-        if (souls(p) < 10) num(p, "souls", 10);
+        if (souls(p) < 10) put(p, "souls", 10);
         load(p);
         p.setHealth(Fx.max(p));
         Fx.puff(Fx.mid(p), Particle.SCULK_SOUL, 60, 0.6, 0.06);
@@ -148,8 +148,8 @@ final class Form {
     }
 
     static void leave(Player p) {
-        num(p, "on", 0);
-        num(p, "mass", 0);
+        put(p, "on", 0);
+        put(p, "mass", 0);
         unload(p);
     }
 
@@ -196,7 +196,7 @@ final class Form {
     }
 
     static void setMass(Player p, int m) {
-        num(p, "mass", Math.clamp(m, 0, MAX_MASS));
+        put(p, "mass", Math.clamp(m, 0, MAX_MASS));
         get(p).body();
         if (p.getHealth() > Fx.max(p)) p.setHealth(Fx.max(p));
     }
@@ -297,7 +297,7 @@ final class Form {
 
     static void learn(Player p, LivingEntity victim) {
         String k = "kills_" + victim.getType().getKey().getKey();
-        num(p, k, num(p, k, 0) + 1);
+        put(p, k, num(p, k, 0) + 1);
     }
 
     /** True when this blow broke the Core. */
@@ -321,7 +321,7 @@ final class Form {
         Fx.sound(p.getLocation(), Sound.ENTITY_WARDEN_DEATH, 4, 0.8f);
         if (!Hunt.playing(p)) p.getWorld().dropItemNaturally(p.getLocation(), new ItemStack(Material.ECHO_SHARD, 3));
         leave(p);
-        num(p, "souls", 0);
+        put(p, "souls", 0);
         Bukkit.broadcast(Main.mm("<dark_aqua>Ядро " + p.getName() + " разбито. Наступила тишина.</dark_aqua>"));
     }
 

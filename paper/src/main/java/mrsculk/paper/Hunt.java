@@ -33,7 +33,7 @@ final class Hunt {
     private static final Set<UUID> hunters = new LinkedHashSet<>();
     private static Stage stage = Stage.OFF;
     private static UUID monster;
-    private static Boss boss;
+    private static UUID bossId;
     private static Arena arena;
     private static int ticks, deathAt = -1;
     private static BossBar timer;
@@ -42,7 +42,7 @@ final class Hunt {
         if (stage != Stage.OFF) return false;
         stage = Stage.LOBBY;
         hunters.clear();
-        boss = null;
+        bossId = null;
         monster = asMonster == null ? null : asMonster.getUniqueId();
         ticks = seconds * 20;
         Component c = Main.mm("<dark_aqua>" + (asMonster == null ? "Охота на MrSculk_M!" : "Охота! Монстр: " + asMonster.getName() + ".") + " Сбор: " + seconds + " сек.</dark_aqua> ");
@@ -121,7 +121,8 @@ final class Hunt {
             i++;
         }
         if (monster == null) {
-            boss = Boss.spawn(Arena.spawn(w, 0.5, -28.5, 0));
+            Boss boss = Boss.spawn(Arena.spawn(w, 0.5, -28.5, 0));
+            bossId = boss.h.getUniqueId();
             // More hunters, more to chew through.
             double hp = Math.min(1024, 450 + 150 * i);
             Fx.base(boss.h, Attribute.MAX_HEALTH, hp);
@@ -184,7 +185,7 @@ final class Hunt {
 
     static void bossDied(Boss b) {
         // Time for the fall to play out and for the loot to be picked up.
-        if (stage == Stage.RUNNING && b == boss) {
+        if (stage == Stage.RUNNING && b.h.getUniqueId().equals(bossId)) {
             ticks = Math.max(ticks, 600);
             deathAt = Bukkit.getCurrentTick() + 200;
         }
@@ -215,7 +216,6 @@ final class Hunt {
         arena = null;
         if (timer != null) for (Player p : all) p.hideBossBar(timer);
         all.forEach(Hunt::home);
-        if (boss != null) boss.discard();
         World w = Bukkit.getWorld(Arena.NAME);
         int i = 0;
         if (w != null) for (Entity e : w.getEntities()) {
@@ -224,7 +224,7 @@ final class Hunt {
             if (e instanceof Item item && !all.isEmpty()) all.get(i++ % all.size()).give(item.getItemStack());
             e.remove();
         }
-        boss = null;
+        bossId = null;
         monster = null;
         timer = null;
         hunters.clear();
@@ -262,10 +262,10 @@ final class Hunt {
         if (before != null) {
             String[] b = before.split(";");
             Form.leave(p);
-            Form.num(p, "souls", Double.parseDouble(b[1]));
+            Form.put(p, "souls", Double.parseDouble(b[1]));
             if (b[0].equals("1")) {
-                Form.num(p, "on", 1);
-                Form.num(p, "mass", Double.parseDouble(b[2]));
+                Form.put(p, "on", 1);
+                Form.put(p, "mass", Double.parseDouble(b[2]));
                 Form.core(p, Double.parseDouble(b[3]));
                 Form.load(p);
             }
