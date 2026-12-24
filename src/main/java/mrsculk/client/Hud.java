@@ -16,7 +16,7 @@ final class Hud {
         ClientState.View v = ClientState.get(mc.player.getId());
         if (v == null) return;
         Font f = mc.font;
-        int w = 112, h = 44 + Abilities.COUNT * 11, x = 5, y = g.guiHeight() - h - 5;
+        int w = 112, h = 44 + Abilities.COUNT * 11, x = g.guiWidth() - w - 5, y = g.guiHeight() - h - 5; // chat owns the left side
         g.fill(x, y, x + w, y + h, PANEL);
         g.renderOutline(x, y, w, h, EDGE);
 

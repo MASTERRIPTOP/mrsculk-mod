@@ -27,7 +27,7 @@ public final class Tour {
     private static final Minecraft MC = Minecraft.getInstance();
     private static int wait, idle;
     private static float before;
-    private static Mob mob, ally;
+    private static Mob mob, ally, eye;
 
     public static void start() {
         script();
@@ -155,6 +155,23 @@ public final class Tour {
             check("tentacles hurt", mob.getHealth() < before, before + " -> " + mob.getHealth());
         });
         shot("03_strike");
+        server(4, p -> {
+            mob.setPos(p.getX(), p.getY(), p.getZ() + 8);
+            mob.setHealth(20);
+            eye = spawn(p, EntityType.BAT, 4, false);
+            eye.setInvisible(true);
+            eye.setPos(p.getX() - 7, p.getY() + 1.2, p.getZ() + 4);
+            eye.setYRot(-90);
+            eye.setYHeadRot(-90);
+            eye.setXRot(5);
+        });
+        cam(CameraType.FIRST_PERSON);
+        STEPS.add(new Step(10, () -> MC.setCameraEntity(MC.level.getEntity(eye.getId()))));
+        server(3, p -> Abilities.use(p, Abilities.TENTACLE));
+        shot("03b_strike_side");
+        STEPS.add(new Step(2, () -> { MC.setCameraEntity(MC.player); }));
+        server(12, p -> eye.discard());
+        cam(CameraType.THIRD_PERSON_BACK);
         server(20, p -> {
             before = Form.souls(p);
             mob.invulnerableTime = 0;
