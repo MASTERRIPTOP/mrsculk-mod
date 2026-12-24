@@ -17,7 +17,7 @@ import org.bukkit.util.Vector;
 
 /** CI only, never in the released jar: a real client joins, every feature is played and checked, the runner takes the pictures. */
 public final class SelfTest {
-    private record Step(int wait, Consumer<Player> run) {}
+    private record Step(int delay, Consumer<Player> run) {}
 
     private static final Deque<Step> STEPS = new ArrayDeque<>();
     private static int wait = 200;
@@ -32,7 +32,7 @@ public final class SelfTest {
             if (Bukkit.getOnlinePlayers().isEmpty() || wait-- > 0) return;
             Step s = STEPS.poll();
             if (s == null) return;
-            wait = s.wait;
+            wait = s.delay;
             try {
                 s.run.accept(Bukkit.getOnlinePlayers().iterator().next());
             } catch (Throwable t) {
@@ -153,7 +153,7 @@ public final class SelfTest {
             Abilities.use(p, Abilities.SONIC);
             check("sonic boom", mob.isDead() || mob.getHealth() < 20, mob.getHealth());
             clean(p);
-            for (int i = 0; i < 3; i++) spawn(p, i == 1 ? Cow.class : Husk.class, 7 + i * 3, false);
+            for (int i = 0; i < 3; i++) { if (i == 1) spawn(p, Cow.class, 10, false); else spawn(p, Husk.class, 7 + i * 3, false); }
             Abilities.use(p, Abilities.ECHO);
         });
         step(20, p -> { });
