@@ -2,97 +2,6 @@ name: probe
 on: {push: {branches: [probe]}}
 permissions: {contents: write}
 jobs:
-  list:
-    runs-on: ubuntu-latest
-    outputs:
-      forge: ${{ steps.pick.outputs.forge }}
-    steps:
-      - id: pick
-        run: |
-          curl -fsSL https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml | grep -o '1\.21\.11-[0-9.]*' | sort -uV > all.txt
-          cat all.txt | paste -sd' '
-          curl -fsSL https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json | grep -o '"1\.21\.11-[a-z]*": *"[0-9.]*"' || true
-          python3 - <<'P' >> "$GITHUB_OUTPUT"
-          import json
-          v = open('all.txt').read().split()
-          by = {}
-          for x in v: by.setdefault('.'.join(x.split('-')[1].split('.')[:2]), []).append(x)
-          pick = []
-          for k in by:
-              for x in (by[k][0], by[k][-1]):
-                  if x not in pick: pick.append(x)
-          print('forge=' + json.dumps(pick))
-          P
-  jars:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with: {fetch-depth: 0}
-      - uses: actions/setup-java@v4
-        with: {distribution: temurin, java-version: '21'}
-      - uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-compat
-          restore-keys: gradle-
-      - run: |
-          mkdir out
-          for pair in old:6d42a4a new:3cbd483; do
-            git worktree add -q ../w-${pair%%:*} ${pair#*:}; ( cd ../w-${pair%%:*}; chmod +x gradlew; ./gradlew -q --no-build-cache build > build.log 2>&1 || tail -30 build.log; ls -la build/libs; cp build/libs/*.jar $GITHUB_WORKSPACE/out/${pair%%:*}.jar )
-          done
-          for f in out/*.jar; do [ $(stat -c %s $f) -gt 100000 ] && unzip -l $f | grep -q 'mrsculk/MrSculk.class' && unzip -l $f | grep -q 'META-INF/mods.toml' || { echo "BROKEN $f"; exit 1; }; done
-      - uses: actions/upload-artifact@v4
-        with: {name: jars, path: out}
-  run:
-    needs: [list, jars]
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        forge: ${{ fromJson(needs.list.outputs.forge) }}
-        jar: [old, new]
-    steps:
-      - uses: actions/download-artifact@v4
-        with: {name: jars, path: jars}
-      - uses: actions/setup-java@v4
-        with: {distribution: temurin, java-version: '21'}
-      - run: |
-          F=${{ matrix.forge }}; J=${{ matrix.jar }}; N=$F-$J; mkdir -p res/$N prod && cd prod; R=../res/$N
-          curl -fsSL -o inst.jar https://maven.minecraftforge.net/net/minecraftforge/forge/$F/forge-$F-installer.jar
-          java -jar inst.jar --installServer > install.log 2>&1 || tail -30 install.log
-          mkdir -p mods && cp ../jars/$J.jar mods/mrsculk.jar && echo eula=true > eula.txt
-          printf 'online-mode=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\nenforce-secure-profile=false\nview-distance=6\n' > server.properties
-          mkfifo in
-          ( if [ -f run.sh ]; then bash run.sh --nogui; else java -jar forge-*-shim.jar --nogui; fi < in > server.log 2>&1; echo STOPPED >> server.log ) &
-          exec 3> in
-          for i in $(seq 100); do grep -qE 'Done \(|STOPPED' server.log && break; sleep 3; done
-          if grep -q 'Done (' server.log; then echo "SERVER ok" > $R/result.txt; else echo "SERVER FAIL" > $R/result.txt; fi
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb xdotool imagemagick libgl1-mesa-dri libglx-mesa0 libegl1 mesa-vulkan-drivers libxkbcommon-x11-0 libxcursor1 libxi6 libxrandr2 libxinerama1 > /dev/null
-          pip install -q portablemc 2>&1 | tail -1
-          mkdir -p ~/.minecraft/mods && cp ../jars/$J.jar ~/.minecraft/mods/mrsculk.jar
-          printf 'renderDistance:6\nmaxFps:30\nonboardAccessibility:false\ntutorialStep:none\nskipMultiplayerWarning:true\npauseOnLostFocus:false\nlang:ru_ru\nguiScale:2\nsoundCategory_master:0.0\n' > ~/.minecraft/options.txt
-          Xvfb :98 -screen 0 1280x720x24 > /dev/null 2>&1 & sleep 2; export DISPLAY=:98
-          ( LIBGL_ALWAYS_SOFTWARE=1 timeout 900 portablemc start --resolution 1280x720 --username MrSculk_M --join-server localhost --join-server-port 25565 forge::$F ) > client.log 2>&1 &
-          for i in $(seq 110); do grep -qE 'joined the game|STOPPED' server.log && break; grep -q 'ERRO' client.log && break; sleep 3; done
-          grep -q 'joined the game' server.log && echo "JOINED yes" >> $R/result.txt || echo "JOINED NO" >> $R/result.txt
-          snap() { sleep "$1"; import -window root "$R/$2.jpg"; }
-          snap 12 p0_human
-          echo "mrsculk on MrSculk_M" >&3 || true; snap 6 p1_form
-          xdotool key F5; snap 3 p2_third
-          echo "mrsculk souls MrSculk_M 100" >&3 || true; sleep 1; for k in 1 2 3; do xdotool key h; sleep 2; done; snap 2 p3_giant
-          xdotool key F5; xdotool key F5; snap 2 p4_giant_first
-          echo "execute in mrsculk:depths run tp MrSculk_M 0 112 0" >&3 || true; snap 8 p5_depths
-          echo stop >&3 || true; sleep 8; tail -60 server.log | cut -c1-300 > $R/server-tail.txt
-          grep -iE 'mrsculk|exception|caused by|missing|failed' server.log | head -40 | cut -c1-300 > $R/server-errors.txt || true
-          cp ~/.minecraft/logs/latest.log $R/client-latest.log || true
-          tail -30 client.log > $R/client-tail.txt || true
-          cat $R/result.txt; cat $R/server-errors.txt | head -20
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: {name: 'res-${{ matrix.forge }}-${{ matrix.jar }}', path: res}
   paper:
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -106,7 +15,7 @@ jobs:
           curl -fsSL -A 'mrsculk-ci' -o paper.jar "$(python3 -c "import json;print(json.load(open('b.json'))['downloads']['server:default']['url'])")"
           python3 -c "import json;b=json.load(open('b.json'));print('PAPER BUILD',b.get('id'),b.get('channel'))" | tee $R/result.txt
           echo eula=true > eula.txt
-          printf 'online-mode=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\nenforce-secure-profile=false\nview-distance=6\npause-when-empty-seconds=0\n' > server.properties
+          printf 'online-mode=false\nwhite-list=false\nenforce-whitelist=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\nenforce-secure-profile=false\nview-distance=6\npause-when-empty-seconds=0\n' > server.properties
           mkfifo in
           ( java -Xmx2G -jar paper.jar --nogui < in > server.log 2>&1; echo STOPPED >> server.log ) &
           exec 3> in
@@ -123,7 +32,7 @@ jobs:
           grep -q 'joined the game' server.log && echo "JOINED yes" >> $R/result.txt || echo "JOINED NO" >> $R/result.txt
           snap() { sleep "$1"; import -window root "$R/$2.jpg"; }
           snap 8 p0_prompt
-          xdotool key Tab; sleep 1; xdotool key Return; snap 25 p1_after_yes
+          xdotool key Tab; sleep 1; import -window root $R/p0b_tab.jpg; xdotool key Return; snap 25 p1_after_yes
           echo "mrsculk give MrSculk_M warden_core" >&3 || true; echo "mrsculk give MrSculk_M soul_scythe" >&3 || true; echo "mrsculk give MrSculk_M implant_table" >&3 || true
           echo "mrsculk on MrSculk_M" >&3 || true; snap 6 p2_form
           xdotool key F5; snap 3 p3_third
@@ -139,7 +48,7 @@ jobs:
         if: always()
         with: {name: 'res-paper', path: res}
   collect:
-    needs: [run, paper]
+    needs: [paper]
     if: always()
     runs-on: ubuntu-latest
     steps:
