@@ -177,6 +177,7 @@ final class Hunt {
         if (isMonster(p)) Main.later(1, () -> finish(true));
         else {
             hunters.remove(p.getUniqueId());
+            if (timer != null) p.hideBossBar(timer);
             say("<gray>" + p.getName() + " выбывает. Осталось охотников: " + hunters.size() + "</gray>");
             Main.later(1, () -> out(p));
         }

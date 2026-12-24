@@ -225,7 +225,7 @@ public final class SelfTest {
         });
         step(5, p -> { });
         step(20, p -> { check("broken Core kills, totem or not", p.isDead() && !Form.active(p), p.getHealth()); clean(p); p.spigot().respawn(); });
-        step(5, p -> check("human again", !p.isDead() && Fx.max(p) == 20 && p.getInventory().getChestplate() == null, Fx.max(p)));
+        step(5, p -> check("human again", !p.isDead() && Fx.max(p) == 20 && p.getInventory().getChestplate() == null, p.isDead() + " " + p.getInventory().getChestplate()));
 
         // ---- the boss
         step(30, p -> {
@@ -312,8 +312,16 @@ public final class SelfTest {
             var t = p.getWorld().getEntitiesByClass(ItemDisplay.class).stream().filter(d -> d.getScoreboardTags().contains(Blocks.TAG + "implant_table") && d.getY() > p.getY() + 5).findFirst();
             check("lab generates with its table", t.isPresent(), t);
             t.ifPresent(d -> { Location l = d.getLocation().add(0, -0.5, -4.5); l.setYaw(0); l.setPitch(5); p.teleport(l); });
-            var items = Bukkit.getLootTable(Main.key("chests/lab_core")).populateLoot(new java.util.Random(), new org.bukkit.loot.LootContext.Builder(p.getLocation()).build());
-            check("lab chest holds a Core", items.stream().anyMatch(i -> Items.id(i).equals("warden_core")), items.stream().map(i -> i.getType() + ":" + Items.id(i)).toList());
+            int cores = 0, books = 0;
+            if (t.isPresent()) for (int x = -16; x <= 16; x++) for (int y = -4; y <= 8; y++) for (int z = -16; z <= 16; z++)
+                if (t.get().getLocation().getBlock().getRelative(x, y, z).getState(false) instanceof org.bukkit.block.Chest c) {
+                    c.getBlockInventory().getItem(0); // looking inside is what fills it
+                    for (ItemStack i : c.getBlockInventory().getContents()) {
+                        if (Items.id(i).equals("warden_core")) cores++;
+                        if (i != null && i.getType() == Material.WRITTEN_BOOK && ((org.bukkit.inventory.meta.BookMeta) i.getItemMeta()).getPageCount() == 2) books++;
+                    }
+                }
+            check("lab chests hold a Core and four journals", cores == 1 && books == 4, cores + " " + books);
         });
         shot("40_lab");
         step(20, p -> System.out.println("TOUR END"));

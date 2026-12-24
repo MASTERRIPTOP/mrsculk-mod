@@ -231,11 +231,22 @@ final class Events implements Listener {
         if (Boss.of(e.getEntity()) != null) e.setCancelled(true);
     }
 
+    /** Journals and Cores are put in by code, so they are always the real items whatever the datapack does. */
     @EventHandler
     void loot(LootGenerateEvent e) {
-        if (!e.getLootTable().getKey().toString().equals("minecraft:chests/ancient_city")) return;
-        double q = Math.random();
-        if (q < 0.02) e.getLoot().add(Items.byId("warden_core"));
-        else if (q < 0.25) e.getLoot().addAll(Bukkit.getLootTable(Main.key("chests/one_book")).populateLoot(new java.util.Random(), e.getLootContext()));
+        List<org.bukkit.inventory.ItemStack> loot = new java.util.ArrayList<>(e.getLoot());
+        switch (e.getLootTable().getKey().toString()) {
+            case "mrsculk:chests/lab_journals" -> loot.addAll(Books.all());
+            case "mrsculk:chests/lab_core" -> loot.add(Items.byId("warden_core"));
+            case "minecraft:chests/ancient_city" -> {
+                double q = Math.random();
+                if (q < 0.02) loot.add(Items.byId("warden_core"));
+                else if (q < 0.25) loot.add(Books.any());
+            }
+            default -> {
+                return;
+            }
+        }
+        e.setLoot(loot);
     }
 }

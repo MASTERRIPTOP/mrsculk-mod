@@ -81,9 +81,9 @@ def fix(o):
         return {k:fix(v) for k,v in o.items()}
     return o
 LT='data/mrsculk/loot_table/chests/'
-for n in('lab_journals','lab_core','hunt_supplies'): J(D+LT+n+'.json',fix(json.load(open(F+LT+n+'.json'))))
-books=[p["entries"][0] for p in json.load(open(F+LT+'lab_journals.json'))["pools"][:4]]
-J(D+LT+'one_book.json',{"type":"minecraft:chest","pools":[{"rolls":1,"entries":books}]})
+# journals and the Core are added by the plugin itself; the tables hold the rest
+for n,skip in(('lab_journals',4),('lab_core',1),('hunt_supplies',0)):
+    t=json.load(open(F+LT+n+'.json')); t['pools']=t['pools'][skip:]; J(D+LT+n+'.json',t)
 for n in('worldgen/structure/lab.json','worldgen/structure_set/lab.json','worldgen/template_pool/lab.json'):
     os.makedirs(os.path.dirname(D+'data/mrsculk/'+n),exist_ok=True); shutil.copy(F+'data/mrsculk/'+n,D+'data/mrsculk/'+n)
 # lab: same rooms, with the two modded blocks as vanilla blocks under displays

@@ -49,6 +49,37 @@ jobs:
             run/screenshots
             client.log
             server.log
+      # The same thing the players run: an installed Forge server and an installed Forge client, no dev tools.
+      - name: Production check
+        if: always()
+        run: |
+          F=1.21.11-61.2.6; mkdir -p prod/shots && cd prod
+          curl -fsSL -o inst.jar https://maven.minecraftforge.net/net/minecraftforge/forge/$F/forge-$F-installer.jar
+          java -jar inst.jar --installServer > install.log 2>&1 || tail -30 install.log
+          ls; mkdir -p mods && cp ../build/libs/*.jar mods/ && echo eula=true > eula.txt
+          printf 'online-mode=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\nenforce-secure-profile=false\nview-distance=6\n' > server.properties
+          mkfifo in
+          ( if [ -f run.sh ]; then bash run.sh --nogui; else java -jar forge-*-shim.jar --nogui; fi < in > server.log 2>&1; echo STOPPED >> server.log ) &
+          exec 3> in
+          for i in $(seq 100); do grep -qE 'Done \(|STOPPED' server.log && break; sleep 3; done; grep -E 'Done \(|mrsculk' server.log | head -5
+          sudo apt-get install -y -qq xdotool imagemagick libxkbcommon-x11-0 > /dev/null
+          pip install -q portablemc 2>&1 | tail -1
+          mkdir -p ~/.minecraft/mods && rm -f ~/.minecraft/mods/* && cp ../build/libs/*.jar ~/.minecraft/mods/
+          printf 'renderDistance:6\nmaxFps:30\nonboardAccessibility:false\ntutorialStep:none\nskipMultiplayerWarning:true\npauseOnLostFocus:false\nlang:ru_ru\nguiScale:2\nsoundCategory_master:0.0\n' > ~/.minecraft/options.txt
+          Xvfb :98 -screen 0 1280x720x24 > /dev/null 2>&1 & sleep 2; export DISPLAY=:98
+          ( portablemc start --help | head -60; LIBGL_ALWAYS_SOFTWARE=1 timeout 900 portablemc start --resolution 1280x720 --username MrSculk_M --join-server localhost --join-server-port 25565 forge:1.21.11 ) > client.log 2>&1 &
+          for i in $(seq 150); do grep -q 'joined the game' server.log && break; sleep 3; done
+          snap() { sleep "$1"; import -window root "shots/$2.png"; }
+          snap 12 p0_human
+          echo "mrsculk on MrSculk_M" >&3; snap 6 p1_form
+          echo "gamemode creative MrSculk_M" >&3; snap 4 p2_creative
+          xdotool key F5; snap 3 p3_third_person; xdotool key F5; xdotool key F5
+          echo "execute in mrsculk:depths run tp MrSculk_M 0 112 0" >&3; snap 10 p4_depths
+          echo "gamemode survival MrSculk_M" >&3; echo "execute in minecraft:overworld run tp MrSculk_M 8 -60 8" >&3; snap 8 p5_back
+          echo "mrsculk boss" >&3; echo "mrsculk off MrSculk_M" >&3; snap 6 p6_off
+          echo stop >&3; sleep 8
+          grep -iE 'mrsculk|error|exception|caused by' client.log | head -60 | cut -c1-300
+          tail -15 client.log | cut -c1-300
       # Results also go to a throwaway branch, always a single commit.
       - name: Publish results
         if: always()
@@ -56,6 +87,9 @@ jobs:
           mkdir -p /tmp/out && cp build/libs/*.jar client.log server.log /tmp/out/ || true
           cp -r run/screenshots /tmp/out/ || true
           cp -r run/crash-reports /tmp/out/ || true
+          mkdir -p /tmp/out/prod && cp -r prod/shots prod/*.log /tmp/out/prod/ || true
+          cp -r ~/.minecraft/crash-reports /tmp/out/prod/ || true
+          cp ~/.minecraft/logs/latest.log /tmp/out/prod/client-latest.log || true
           cd /tmp/out && git init -q -b ci-output && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Results of ${GITHUB_SHA}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-output
