@@ -448,8 +448,9 @@ public final class Tour {
             boss = l.getFirst();
             boss.kill(p.level());
         });
-        server(170, p -> { });
+        server(260, p -> { });
         server(20, p -> {
+            check("boss loot follows home", p.getInventory().contains(new ItemStack(MrSculk.CORE.get())), "");
             check("everyone returns home", p.level().dimension() == net.minecraft.world.level.Level.OVERWORLD && p.position().distanceTo(home) < 1.5, p.position());
             p.setInvulnerable(false);
         });

@@ -23,6 +23,8 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.portal.TeleportTransition;
@@ -179,11 +181,11 @@ final class Hunt {
         MinecraftServer s = p.level().getServer();
         p.setHealth(p.getMaxHealth());
         if (isMonster(p)) {
-            later(s, () -> finish(s, true));
+            later(() -> finish(s, true));
         } else {
             say(s, Component.translatable("hunt.mrsculk.fell", p.getDisplayName(), hunters.size() - 1));
             hunters.remove(p.getUUID());
-            later(s, () -> out(p));
+            later(() -> out(p));
         }
         return true;
     }
@@ -191,9 +193,9 @@ final class Hunt {
     static void bossDied(Boss b) {
         if (stage == Stage.RUNNING && b == boss) {
             MinecraftServer s = b.level().getServer();
-            // Let the fall play out before everyone leaves.
-            ticks = Math.max(ticks, 400);
-            deathAt = s.getTickCount() + 110;
+            // Time for the fall to play out and for the loot to be picked up.
+            ticks = Math.max(ticks, 600);
+            deathAt = s.getTickCount() + 200;
         }
     }
 
@@ -201,7 +203,7 @@ final class Hunt {
     private static final List<Runnable> LATER = new ArrayList<>();
 
     /** Moving a player between worlds in the middle of a damage event is unsafe, so it waits for the tick to end. */
-    private static void later(MinecraftServer s, Runnable r) {
+    private static void later(Runnable r) {
         LATER.add(r);
     }
 
@@ -248,7 +250,21 @@ final class Hunt {
         all.forEach(Hunt::home);
         if (boss != null && !boss.isRemoved()) boss.discard();
         ServerLevel l = s.getLevel(Arena.DIM);
-        if (l != null) for (Entity e : l.getAllEntities()) if (!(e instanceof net.minecraft.world.entity.player.Player)) e.discard();
+        if (l != null) {
+            // Copy first: discarding while walking the live list leaves holes in it.
+            List<Entity> left = new ArrayList<>();
+            for (Entity e : l.getAllEntities()) if (e != null && !(e instanceof Player)) left.add(e);
+            int i = 0;
+            for (Entity e : left) {
+                // Whatever still lies on the ground goes home with the players.
+                if (e instanceof ItemEntity item && !all.isEmpty()) {
+                    ServerPlayer p = all.get(i++ % all.size());
+                    ItemStack s2 = item.getItem().copy();
+                    if (!p.getInventory().add(s2)) p.drop(s2, false);
+                }
+                e.discard();
+            }
+        }
         boss = null;
         monster = null;
         hunters.clear();
@@ -301,7 +317,7 @@ final class Hunt {
     }
 
     static void login(ServerPlayer p) {
-        if (!playing(p) && (p.level().dimension() == Arena.DIM || p.getPersistentData().contains(HOME))) later(p.level().getServer(), () -> home(p));
+        if (!playing(p) && (p.level().dimension() == Arena.DIM || p.getPersistentData().contains(HOME))) later(() -> home(p));
     }
 
     static void logout(ServerPlayer p) {
@@ -312,7 +328,7 @@ final class Hunt {
         if (prey) {
             // The body stays in the arena; login() walks it home next time.
             monster = null;
-            later(s, () -> finish(s, true));
+            later(() -> finish(s, true));
         }
     }
 
