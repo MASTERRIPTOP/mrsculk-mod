@@ -260,8 +260,10 @@ public final class Form {
         p.removeEffect(MobEffects.BLINDNESS);
 
         boolean onSculk = level.getBlockState(p.getOnPos()).is(Blocks.SCULK);
-        if (p.getHealth() < p.getMaxHealth()) {
-            p.heal(exposed(p) > 0 ? 0.5f : onSculk ? 4f : 2f);
+        // Hunted, the body mends slower and not at all in the thick of a fight.
+        boolean hunted = Hunt.isMonster(p);
+        if (p.getHealth() < p.getMaxHealth() && (!hunted || l.sinceHurt > 100)) {
+            p.heal(exposed(p) > 0 ? 0.5f : (onSculk ? 4f : 2f) * (hunted ? 0.5f : 1f));
             level.sendParticles(ParticleTypes.SCULK_CHARGE_POP, p.getX(), p.getY(0.5), p.getZ(), 4, 0.3, 0.5, 0.3, 0.01);
         }
         if (l.sinceHurt > 400 && core(p) < Cfg.CORE_HEALTH.get())
@@ -292,8 +294,9 @@ public final class Form {
     static float adapt(ServerPlayer p, DamageSource src, float amount) {
         CompoundTag a = sub(data(p), "adapt");
         String key = src.getMsgId();
-        float level = a.getFloatOr(key, 0);
-        a.putFloat(key, (float) Math.min(Cfg.MAX_ADAPT.get(), level + 0.05f));
+        float cap = (float) (Hunt.isMonster(p) ? Math.min(Cfg.MAX_ADAPT.get(), Cfg.HUNT_ADAPT.get()) : Cfg.MAX_ADAPT.get());
+        float level = Math.min(cap, a.getFloatOr(key, 0));
+        a.putFloat(key, Math.min(cap, level + 0.05f));
         live(p).sinceHurt = 0;
         return amount * (1 - level);
     }

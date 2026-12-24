@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:cat_spawn_egg"
+    },
+    "title": {
+      "translate": "advancement.mrsculk.masochist"
+    },
+    "description": {
+      "translate": "advancement.mrsculk.masochist.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "cat": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -83,6 +83,7 @@ final class Events {
         if (e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
         if (e.getSource().getEntity() instanceof ServerPlayer a && Form.active(a) && a != e.getEntity())
             e.setAmount(e.getAmount() * Form.hunterBonus(a, e.getEntity()));
+        if (e.getSource().getEntity() instanceof ServerPlayer a) e.setAmount(e.getAmount() * Hunt.hunterDamage(a, e.getEntity()));
         if (e.getEntity() instanceof ServerPlayer p && Form.active(p))
             e.setAmount(Form.adapt(p, e.getSource(), e.getAmount()));
     }
@@ -105,6 +106,7 @@ final class Events {
             return true;
         }
         if (v instanceof ServerPlayer p && Hunt.died(p)) return true;
+        if (v.getType() == net.minecraft.world.entity.EntityType.CAT && e.getSource().getEntity() instanceof ServerPlayer k) Boss.catKilled(level, v, k);
         ServerPlayer killer = e.getSource().getEntity() instanceof ServerPlayer k ? k
             : e.getSource().getEntity() instanceof Mob m && Infection.isInfected(m)
                 && level.getPlayerByUUID(Infection.owner(m)) instanceof ServerPlayer o ? o : null;

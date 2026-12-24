@@ -71,5 +71,15 @@
   "hunt.mrsculk.won": "§bVictory",
   "hunt.mrsculk.lost": "§4Defeat",
   "hunt.mrsculk.end_hunters": "§bThe hunters won: the Core is broken",
-  "hunt.mrsculk.end_monster": "§4The monster won: the city is silent again"
+  "hunt.mrsculk.end_monster": "§4The monster won: the city is silent again",
+  "hunt.mrsculk.brief": "§7Gear is lent for the hunt. Lives: %s. §bBells§7 open the Core of a monster nearby: ring or shoot them, then strike.",
+  "hunt.mrsculk.life": "§7%s falls, and gets up again. Lives left: %s",
+  "hunt.mrsculk.bell_hit": "§bThe bell opened the Core! Strike now",
+  "hunt.mrsculk.bell_miss": "§7The bell rang for nothing: the monster is far",
+  "msg.mrsculk.cat": "§4«A cat?.. You should not have.»",
+  "msg.mrsculk.cat_seen": "§4%s killed a cat in front of you. They now show through walls.",
+  "advancement.mrsculk.masochist": "Masochist",
+  "advancement.mrsculk.masochist.desc": "Kill a cat in front of MrSculk_M",
+  "item.mrsculk.kit_sword": "Hunter's Blade",
+  "item.mrsculk.kit_bow": "Hunter's Bow"
 }

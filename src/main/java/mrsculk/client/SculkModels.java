@@ -14,8 +14,16 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 final class SculkModels {
+    /**
+     * The sculk that grows over a player. It has to clear the skin's own second layer everywhere (0.25 on the body
+     * and limbs, 0.5 on the head), or the two fight for the same pixels and hair pokes through the growth.
+     */
     static LayerDefinition skin(boolean slim) {
-        return LayerDefinition.create(PlayerModel.createMesh(new CubeDeformation(0.32f), slim), 64, 64);
+        MeshDefinition mesh = PlayerModel.createMesh(new CubeDeformation(0.42f), slim);
+        // Replacing the head keeps its "hat" child, which the overlay texture leaves empty.
+        mesh.getRoot().addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0)
+            .addBox(-4, -8, -4, 8, 8, 8, new CubeDeformation(0.66f)), PartPose.ZERO);
+        return LayerDefinition.create(mesh, 64, 64);
     }
 
     /** Marks a boss, whose whole skeleton is animated here and not by vanilla. */

@@ -422,6 +422,27 @@ public final class Tour {
         });
         STEPS.add(new Step(60, () -> { if (MC.player.isDeadOrDying()) MC.player.respawn(); }));
 
+        // ---- the cat
+        server(20, p -> {
+            p.setInvulnerable(true);
+            p.setHealth(20);
+            boss = Boss.spawn(p.level(), p.position().add(0, 0, 12));
+            boss.force(-1);
+            boss.setNoAi(true);
+            Mob cat = spawn(p, EntityType.CAT, 2, false);
+            cat.hurtServer(p.level(), p.damageSources().playerAttack(p), 100);
+            var adv = p.level().getServer().getAdvancements().get(MrSculk.id("masochist"));
+            check("the cat is avenged", adv != null && p.getAdvancements().getOrStartProgress(adv).isDone() && boss.getTarget() == p,
+                adv + " target " + boss.getTarget());
+        });
+        server(30, p -> { });
+        shot("36_masochist");
+        server(5, p -> {
+            boss.discard();
+            cmd(p, "kill @e[type=!player]");
+            p.setInvulnerable(false);
+        });
+
         // ---- hunt against the boss
         server(5, p -> {
             p.setHealth(20);
@@ -429,29 +450,64 @@ public final class Tour {
             check("lobby opens", Hunt.open(p.level().getServer(), null, 1), true);
             Hunt.join(p);
         });
-        server(130, p -> { });
+        server(360, p -> { });
         server(5, p -> {
             check("hunter is in the arena", p.level().dimension() == Arena.DIM && Hunt.playing(p), p.level().dimension() + " " + p.position());
             p.setInvulnerable(true);
+            int lent = 0;
+            for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (Hunt.isLent(p.getInventory().getItem(i))) lent++;
+            check("hunter is given gear", lent == 10, lent);
+            check("a lone hunter hits harder", Hunt.hunterDamage(p, Hunt.boss()) == 2.25f, Hunt.hunterDamage(p, Hunt.boss()));
+            check("nine bells stand", Arena.BELLS.size() == 9 && p.level().getBlockState(Arena.BELLS.get(0)).is(net.minecraft.world.level.block.Blocks.BELL)
+                && p.level().getBlockState(Arena.BELLS.get(8)).is(net.minecraft.world.level.block.Blocks.BELL), Arena.BELLS);
+            // A boss left over from an interrupted hunt must not stay beside the real one.
+            Boss.spawn(p.level(), p.position().add(6, 0, 0));
         });
         shot("30_arena_start");
-        server(5, p -> { p.setGameMode(GameType.SPECTATOR); p.teleportTo(p.level(), 38, 104, 38, java.util.Set.of(), 135, 42, true); });
-        server(60, p -> { });
+        server(5, p -> { p.setGameMode(GameType.SPECTATOR); p.teleportTo(p.level(), 62, 109, 62, java.util.Set.of(), 135, 38, true); });
+        server(80, p -> { });
         shot("31_arena_above");
         server(5, p -> p.teleportTo(p.level(), 22, 72, 4, java.util.Set.of(), 60, 5, true));
         server(40, p -> { });
         shot("32_arena_street");
+        server(5, p -> p.teleportTo(p.level(), 0.5, 50, 9.5, java.util.Set.of(), 0, 4, true));
+        server(40, p -> { });
+        shot("33_catacombs");
+        server(5, p -> p.teleportTo(p.level(), 32.5, 66, 2.5, java.util.Set.of(), 0, 32, true));
+        server(40, p -> { });
+        shot("34_stairs_down");
+        server(5, p -> p.teleportTo(p.level(), 3.5, 76, 51, java.util.Set.of(), -70, 12, true));
+        server(40, p -> { });
+        shot("35_gallery");
+        server(5, p -> p.teleportTo(p.level(), 0.5, 68, 68.5, java.util.Set.of(), 180, 0, true));
+        server(40, p -> { });
+        shot("35b_ramp");
+        server(5, p -> {
+            var l = p.level().getEntitiesOfClass(Boss.class, new net.minecraft.world.phys.AABB(-96, 44, -96, 96, 110, 96));
+            check("one boss in the arena", l.size() == 1 && l.getFirst() == Hunt.boss(), l);
+            boss = Hunt.boss();
+            boss.force(-1);
+            boss.setNoAi(true);
+            var bell = Arena.BELLS.get(0);
+            boss.teleportTo(bell.getX() + 4.5, bell.getY() - 1, bell.getZ() + 0.5);
+            p.teleportTo(p.level(), bell.getX() - 5.5, bell.getY() + 2, bell.getZ() - 5.5, java.util.Set.of(), -45, 12, true);
+        });
+        server(20, p -> {
+            if (p.level().getBlockEntity(Arena.BELLS.get(0)) instanceof net.minecraft.world.level.block.entity.BellBlockEntity b) b.onHit(net.minecraft.core.Direction.NORTH);
+        });
+        server(8, p -> check("the bell opens the Core", boss.exposed() > 150, boss.exposed()));
+        shot("35c_bell");
         server(5, p -> {
             p.setGameMode(GameType.SURVIVAL);
-            var l = p.level().getEntitiesOfClass(Boss.class, new net.minecraft.world.phys.AABB(-64, 50, -64, 64, 110, 64));
-            check("boss waits in the arena", l.size() == 1, l);
-            boss = l.getFirst();
             boss.kill(p.level());
         });
         server(260, p -> { });
         server(20, p -> {
             check("boss loot follows home", p.getInventory().contains(new ItemStack(MrSculk.CORE.get())), "");
             check("everyone returns home", p.level().dimension() == net.minecraft.world.level.Level.OVERWORLD && p.position().distanceTo(home) < 1.5, p.position());
+            int lent = 0;
+            for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (Hunt.isLent(p.getInventory().getItem(i))) lent++;
+            check("lent gear is taken back", lent == 0, lent);
             p.setInvulnerable(false);
         });
 
@@ -461,18 +517,36 @@ public final class Tour {
             Hunt.open(p.level().getServer(), p, 1);
             Hunt.join(hunter);
         });
-        server(130, p -> { });
+        server(360, p -> { });
         server(5, p -> {
             check("prey becomes the monster", Hunt.isMonster(p) && Form.active(p) && p.level().dimension() == Arena.DIM, p.position());
             check("hunter arrives", hunter.level().dimension() == Arena.DIM, hunter.position());
             hunter.die(hunter.damageSources().playerAttack(p)); // the stand-in has no client, so ordinary damage skips it
             check("hunter does not really die", hunter.isAlive(), hunter.getHealth());
         });
+        server(20, p -> {
+            check("first death costs a life, not the hunt", Hunt.playing(hunter) && hunter.level().dimension() == Arena.DIM, hunter.position());
+            // Adaptation is capped for a hunted monster.
+            for (int i = 0; i < 40; i++) Form.adapt(p, p.damageSources().playerAttack(hunter), 1);
+            check("hunted monster adapts less", Math.abs(Form.adapt(p, p.damageSources().playerAttack(hunter), 100) - 65) < 0.01,
+                Form.adapt(p, p.damageSources().playerAttack(hunter), 100));
+            var bell = Arena.BELLS.get(0);
+            p.teleportTo(bell.getX() + 3.5, bell.getY() - 1, bell.getZ() + 0.5);
+            Form.data(p).putInt("exposed", 0);
+        });
+        server(10, p -> {
+            if (p.level().getBlockEntity(Arena.BELLS.get(0)) instanceof net.minecraft.world.level.block.entity.BellBlockEntity b) b.onHit(net.minecraft.core.Direction.NORTH);
+        });
+        server(8, p -> {
+            check("the bell opens the prey's Core", Form.exposed(p) > 150, Form.exposed(p));
+            Form.data(p).putInt("exposed", 0);
+            hunter.die(hunter.damageSources().playerAttack(p));
+        });
         server(20, p -> { });
         server(20, p -> check("monster wins, form undone, home", p.level().dimension() == net.minecraft.world.level.Level.OVERWORLD && !Form.active(p)
             && hunter.level().dimension() == net.minecraft.world.level.Level.OVERWORLD, Form.active(p) + " " + p.position()));
         server(5, p -> { Hunt.open(p.level().getServer(), p, 1); Hunt.join(hunter); });
-        server(130, p -> { });
+        server(360, p -> { });
         server(20, p -> {
             Form.data(p).putInt("exposed", 200);
             p.invulnerableTime = 0;

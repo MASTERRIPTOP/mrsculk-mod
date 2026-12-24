@@ -57,6 +57,9 @@ public final class Boss extends Monster {
     private int phase, emerge = Form.EMERGE, exposed, act = -1, actTick, quiet;
     private boolean roared;
     private Vec3 aim = Vec3.ZERO;
+    /** Whoever killed a cat in front of him, and for how long he remembers. */
+    private java.util.UUID grudge;
+    private int grudgeTicks;
 
     private record Spike(Vec3 at, int due) {}
 
@@ -94,6 +97,11 @@ public final class Boss extends Monster {
     }
 
     private void think(ServerLevel level) {
+        // The arena holds one boss, the hunt's own. A leftover from an interrupted hunt goes as soon as it wakes.
+        if (level.dimension() == Arena.DIM && !Hunt.owns(this)) {
+            discard();
+            return;
+        }
         bar.setProgress(getHealth() / getMaxHealth());
         bar.setColor(exposed > 0 ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.BLUE);
         if (tickCount % 5 == 0) Net.sync(this, exposed, emerge);
@@ -109,6 +117,8 @@ public final class Boss extends Monster {
         if (exposed > 0 && --exposed % 20 == 0) noise(SoundEvents.WARDEN_HEARTBEAT, 3f, 1.4f);
         spikes(level);
         for (int i = 0; i < wait.length; i++) if (wait[i] > 0) wait[i]--;
+        if (grudgeTicks > 0 && --grudgeTicks % 10 == 0 && level.getPlayerByUUID(grudge) instanceof ServerPlayer g
+            && g.isAlive() && !g.isSpectator() && g.distanceTo(this) < 72 && getTarget() != g) setTarget(g);
         LivingEntity t = getTarget();
         quiet = t == null ? quiet + 1 : 0;
         if (quiet > 400 && tickCount % 20 == 0) heal(10);
@@ -201,6 +211,47 @@ public final class Boss extends Monster {
     }
 
     // ---- attacks
+
+    /** A bell's resonance: the Core lies open and he needs a moment before his next move. */
+    void resonate(int ticks) {
+        if (emerge > 0 || !isAlive()) return;
+        exposed = Math.max(exposed, ticks);
+        for (int i = 0; i < wait.length; i++) wait[i] = Math.max(wait[i], 50);
+        noise(SoundEvents.WARDEN_HURT, 4f, 0.6f);
+        Net.sync(this, exposed, emerge);
+    }
+
+    int exposed() {
+        return exposed;
+    }
+
+    /** Drops everything and goes for one player. */
+    void provoke(ServerPlayer who) {
+        grudge = who.getUUID();
+        grudgeTicks = 900;
+        setTarget(who);
+        wait[LEAP] = wait[SLAM] = wait[PULL] = 0;
+        wait[SONIC] = Math.min(wait[SONIC], 30);
+        noise(SoundEvents.WARDEN_ANGRY, 5f, 0.8f);
+    }
+
+    /** He had one soft spot. Killing a cat within his sight makes it personal, and earns the advancement. */
+    static void catKilled(ServerLevel level, LivingEntity cat, ServerPlayer killer) {
+        boolean seen = false;
+        for (Boss b : level.getEntitiesOfClass(Boss.class, cat.getBoundingBox().inflate(32), Boss::isAlive)) {
+            b.provoke(killer);
+            seen = true;
+        }
+        for (ServerPlayer m : level.getPlayers(q -> q != killer && Form.active(q) && q.distanceToSqr(cat) < 32 * 32)) {
+            seen = true;
+            killer.addEffect(new MobEffectInstance(MobEffects.GLOWING, 600));
+            m.sendSystemMessage(Component.translatable("msg.mrsculk.cat_seen", killer.getDisplayName()));
+        }
+        if (!seen) return;
+        killer.sendSystemMessage(Component.translatable("msg.mrsculk.cat"));
+        var adv = level.getServer().getAdvancements().get(MrSculk.id("masochist"));
+        if (adv != null) killer.getAdvancements().award(adv, "cat");
+    }
 
     private void roar(ServerLevel level) {
         roared = true;
@@ -369,7 +420,7 @@ public final class Boss extends Monster {
         if (emerge > 0 || src.getEntity() instanceof Boss) return false;
         String key = src.getMsgId();
         float known = adapt.getOrDefault(key, 0f);
-        adapt.put(key, Math.min(0.6f, known + 0.02f));
+        adapt.put(key, Math.min(Hunt.owns(this) ? Cfg.HUNT_ADAPT.get().floatValue() : 0.6f, known + 0.02f));
         boolean hurt = super.hurtServer(level, src, exposed > 0 ? amount * 1.75f : amount * (1 - known));
         if (hurt && phase < 2 && getHealth() <= floor()) shift(level);
         return hurt;

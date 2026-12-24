@@ -1,11 +1,16 @@
 package mrsculk;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.ClickEvent;
@@ -23,10 +28,15 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.block.entity.BellBlockEntity;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 
@@ -34,7 +44,8 @@ import net.minecraft.world.phys.Vec3;
 final class Hunt {
     private enum Stage { OFF, LOBBY, BUILDING, RUNNING }
 
-    private static final String HOME = "mrsculk_hunt";
+    private static final String HOME = "mrsculk_hunt", KIT = "mrsculk_kit";
+    private static final double BELL_RANGE = 30;
 
     private static Stage stage = Stage.OFF;
     private static final Set<UUID> hunters = new LinkedHashSet<>();
@@ -43,6 +54,8 @@ final class Hunt {
     private static Arena arena;
     private static int ticks, joined;
     private static ServerBossEvent timer;
+    private static final Map<UUID, Integer> lives = new HashMap<>();
+    private static int[] bellWait = new int[0];
 
     static boolean open(MinecraftServer s, ServerPlayer asMonster, int lobbySeconds) {
         if (stage != Stage.OFF) return false;
@@ -87,6 +100,18 @@ final class Hunt {
         return stage == Stage.RUNNING && e.getUUID().equals(monster);
     }
 
+    /** True for the one boss this hunt raised. */
+    static boolean owns(Boss b) {
+        return stage == Stage.RUNNING && boss != null && boss.getUUID().equals(b.getUUID());
+    }
+
+    /** Hunters hit the monster harder than anyone else would, and harder still when there are few of them. */
+    static float hunterDamage(ServerPlayer attacker, LivingEntity victim) {
+        if (stage != Stage.RUNNING || !hunters.contains(attacker.getUUID())) return 1;
+        if (!victim.getUUID().equals(monster) && !(victim instanceof Boss b && owns(b))) return 1;
+        return (float) (Cfg.HUNT_DAMAGE.get() * (joined <= 1 ? 1.5 : joined == 2 ? 1.25 : 1));
+    }
+
     static void tick(MinecraftServer s) {
         switch (stage) {
             case LOBBY -> {
@@ -113,15 +138,24 @@ final class Hunt {
         arena = null;
         stage = Stage.RUNNING;
         ServerLevel l = s.getLevel(Arena.DIM);
+        // Nothing of an earlier hunt may be left standing: an old boss beside the new one was a real bug.
+        List<Entity> stale = new ArrayList<>();
+        for (Entity e : l.getAllEntities()) if (e != null && !(e instanceof Player)) stale.add(e);
+        stale.forEach(Entity::discard);
+        bellWait = new int[Arena.BELLS.size()];
+        lives.clear();
         ticks = Cfg.HUNT_MINUTES.get() * 1200;
         timer = new ServerBossEvent(Component.empty(), BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.PROGRESS);
         int i = 0;
         for (UUID u : hunters) {
             ServerPlayer p = s.getPlayerList().getPlayer(u);
             if (p == null) continue;
-            enter(p, Arena.spawn(l, (i % 3 - 1) * 2 + 0.5, 48.5 - i / 3 * 2), 180);
+            enter(p, Arena.spawn(l, (i % 3 - 1) * 2 + 0.5, 72.5 - i / 3 * 2), 180);
             i++;
+            lives.put(u, Cfg.HUNT_LIVES.get());
+            if (Cfg.HUNT_KIT.get()) equip(p);
             title(p, "hunt.mrsculk.title_hunter");
+            p.sendSystemMessage(Component.translatable("hunt.mrsculk.brief", Cfg.HUNT_LIVES.get()));
         }
         joined = i;
         hunters.removeIf(u -> s.getPlayerList().getPlayer(u) == null);
@@ -160,8 +194,8 @@ final class Hunt {
                         return;
                     }
                     out(p);
-                } else if (p.getY() < 50) {
-                    Vec3 v = Arena.spawn(l, 0.5, 46.5);
+                } else if (p.getY() < Arena.FLOOR) {
+                    Vec3 v = Arena.spawn(l, 0.5, 70.5);
                     p.teleportTo(v.x, v.y, v.z);
                 }
             }
@@ -171,6 +205,7 @@ final class Hunt {
             m.addEffect(new MobEffectInstance(MobEffects.GLOWING, 80));
             for (ServerPlayer p : members(s)) p.displayClientMessage(Component.translatable("hunt.mrsculk.seen"), true);
         }
+        if (stage == Stage.RUNNING) bells(s, l);
         if (stage == Stage.RUNNING && hunters.isEmpty()) finish(s, false);
         else if (stage == Stage.RUNNING && ticks <= 0) finish(s, false);
     }
@@ -182,12 +217,109 @@ final class Hunt {
         p.setHealth(p.getMaxHealth());
         if (isMonster(p)) {
             later(() -> finish(s, true));
+        } else if (lives.merge(p.getUUID(), -1, Integer::sum) > 0) {
+            // Not the last life: back to the gate, whole again.
+            say(s, Component.translatable("hunt.mrsculk.life", p.getDisplayName(), lives.get(p.getUUID())));
+            later(() -> {
+                if (!playing(p)) return;
+                Vec3 v = Arena.spawn(s.getLevel(Arena.DIM), 0.5, 72.5);
+                p.removeAllEffects();
+                p.clearFire();
+                p.fallDistance = 0;
+                p.setDeltaMovement(Vec3.ZERO);
+                p.teleportTo(s.getLevel(Arena.DIM), v.x, v.y, v.z, Set.of(), 180, 0, true);
+                p.setHealth(p.getMaxHealth());
+                p.getFoodData().eat(20, 1f);
+                p.invulnerableTime = 60;
+            });
         } else {
             say(s, Component.translatable("hunt.mrsculk.fell", p.getDisplayName(), hunters.size() - 1));
             hunters.remove(p.getUUID());
             later(() -> out(p));
         }
         return true;
+    }
+
+    // ---- bells
+
+    /** A rung bell opens the Core of a monster that stands close enough, then rests. Arrows ring them too. */
+    private static void bells(MinecraftServer s, ServerLevel l) {
+        for (int i = 0; i < bellWait.length && i < Arena.BELLS.size(); i++) {
+            BlockPos at = Arena.BELLS.get(i);
+            if (bellWait[i] > 0) {
+                bellWait[i]--;
+            } else if (l.isLoaded(at) && l.getBlockEntity(at) instanceof BellBlockEntity b && b.shaking && b.ticks <= 2) {
+                bellWait[i] = Cfg.BELL_COOLDOWN.get() * 20;
+                toll(s, l, Vec3.atCenterOf(at));
+            } else if (ticks % 20 == 0) {
+                // A ready bell glitters, so hunters can tell it from a spent one.
+                l.sendParticles(ParticleTypes.END_ROD, at.getX() + 0.5, at.getY() + 0.7, at.getZ() + 0.5, 2, 0.3, 0.4, 0.3, 0.01);
+            }
+        }
+    }
+
+    private static void toll(MinecraftServer s, ServerLevel l, Vec3 c) {
+        l.playSound(null, c.x, c.y, c.z, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 5f, 0.7f);
+        l.sendParticles(ParticleTypes.SONIC_BOOM, c.x, c.y + 1, c.z, 1, 0, 0, 0, 0);
+        for (int a = 0; a < 40; a++)
+            l.sendParticles(ParticleTypes.END_ROD, c.x + Math.cos(a * 0.157) * 5, c.y + 0.3, c.z + Math.sin(a * 0.157) * 5, 1, 0, 0, 0, 0.03);
+        boolean hit = false;
+        if (monster != null && s.getPlayerList().getPlayer(monster) instanceof ServerPlayer m && m.level() == l
+            && m.position().distanceTo(c) < BELL_RANGE) {
+            Form.expose(m, 200);
+            m.addEffect(new MobEffectInstance(MobEffects.GLOWING, 200));
+            m.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 80, 1));
+            hit = true;
+        }
+        if (boss != null && boss.isAlive() && boss.position().distanceTo(c) < BELL_RANGE) {
+            boss.resonate(200);
+            hit = true;
+        }
+        for (ServerPlayer p : members(s)) p.displayClientMessage(Component.translatable(hit ? "hunt.mrsculk.bell_hit" : "hunt.mrsculk.bell_miss"), true);
+    }
+
+    // ---- hunters' gear, lent for the hunt
+
+    private static ItemStack lent(ItemStack s) {
+        CompoundTag t = new CompoundTag();
+        t.putBoolean(KIT, true);
+        s.set(DataComponents.CUSTOM_DATA, CustomData.of(t));
+        return s;
+    }
+
+    static boolean isLent(ItemStack s) {
+        CustomData d = s.get(DataComponents.CUSTOM_DATA);
+        return d != null && d.copyTag().contains(KIT);
+    }
+
+    private static void equip(ServerPlayer p) {
+        var ench = p.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        ItemStack sword = lent(new ItemStack(Items.DIAMOND_SWORD));
+        sword.enchant(ench.getOrThrow(Enchantments.SHARPNESS), 3);
+        sword.set(DataComponents.ITEM_NAME, Component.translatable("item.mrsculk.kit_sword"));
+        ItemStack bow = lent(new ItemStack(Items.BOW));
+        bow.enchant(ench.getOrThrow(Enchantments.POWER), 3);
+        bow.set(DataComponents.ITEM_NAME, Component.translatable("item.mrsculk.kit_bow"));
+        for (ItemStack s : List.of(sword, bow, lent(new ItemStack(Items.SHIELD)), lent(new ItemStack(Items.ARROW, 64)),
+            lent(new ItemStack(Items.COOKED_BEEF, 16)), lent(new ItemStack(Items.GOLDEN_APPLE, 3))))
+            if (!p.getInventory().add(s)) p.drop(s, false);
+        ItemStack[] armour = {new ItemStack(Items.IRON_HELMET), new ItemStack(Items.IRON_CHESTPLATE), new ItemStack(Items.IRON_LEGGINGS), new ItemStack(Items.IRON_BOOTS)};
+        EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+        for (int i = 0; i < 4; i++) {
+            ItemStack a = lent(armour[i]);
+            if (p.getItemBySlot(slots[i]).isEmpty()) p.setItemSlot(slots[i], a);
+            else if (!p.getInventory().add(a)) p.drop(a, false);
+        }
+    }
+
+    private static void takeBack(ServerPlayer p) {
+        var inv = p.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) if (isLent(inv.getItem(i))) inv.setItem(i, ItemStack.EMPTY);
+    }
+
+    /** Test hook. */
+    static Boss boss() {
+        return boss;
     }
 
     static void bossDied(Boss b) {
@@ -257,7 +389,7 @@ final class Hunt {
             int i = 0;
             for (Entity e : left) {
                 // Whatever still lies on the ground goes home with the players.
-                if (e instanceof ItemEntity item && !all.isEmpty()) {
+                if (e instanceof ItemEntity item && !all.isEmpty() && !isLent(item.getItem())) {
                     ServerPlayer p = all.get(i++ % all.size());
                     ItemStack s2 = item.getItem().copy();
                     if (!p.getInventory().add(s2)) p.drop(s2, false);
@@ -268,6 +400,7 @@ final class Hunt {
         boss = null;
         monster = null;
         hunters.clear();
+        lives.clear();
     }
 
     private static List<ServerPlayer> members(MinecraftServer s) {
@@ -304,6 +437,7 @@ final class Hunt {
             Form.restore(p, t.getCompoundOrEmpty("form"));
         }
         p.getPersistentData().remove(HOME);
+        takeBack(p);
         if (p.level().dimension() != Arena.DIM) return;
         MinecraftServer s = p.level().getServer();
         ServerLevel l = t.contains("dim")

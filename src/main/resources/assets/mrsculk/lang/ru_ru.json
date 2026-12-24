@@ -71,5 +71,15 @@
   "hunt.mrsculk.won": "§bПобеда",
   "hunt.mrsculk.lost": "§4Поражение",
   "hunt.mrsculk.end_hunters": "§bОхотники победили: Ядро разбито",
-  "hunt.mrsculk.end_monster": "§4Монстр победил: город снова молчит"
+  "hunt.mrsculk.end_monster": "§4Монстр победил: город снова молчит",
+  "hunt.mrsculk.brief": "§7Снаряжение выдано на время охоты. Жизней: %s. §bКолокола§7 вскрывают Ядро монстра рядом с собой: звони или стреляй в них, потом бей.",
+  "hunt.mrsculk.life": "§7%s падает, но встаёт снова. Жизней осталось: %s",
+  "hunt.mrsculk.bell_hit": "§bКолокол вскрыл Ядро! Бейте сейчас",
+  "hunt.mrsculk.bell_miss": "§7Колокол прозвучал впустую: монстр далеко",
+  "msg.mrsculk.cat": "§4«Кошку?.. Зря.»",
+  "msg.mrsculk.cat_seen": "§4%s убил кошку у тебя на глазах. Теперь его видно сквозь стены.",
+  "advancement.mrsculk.masochist": "Мазохист",
+  "advancement.mrsculk.masochist.desc": "Убить кошку на глазах у MrSculk_M",
+  "item.mrsculk.kit_sword": "Клинок охотника",
+  "item.mrsculk.kit_bow": "Лук охотника"
 }

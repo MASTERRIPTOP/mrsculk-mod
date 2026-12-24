@@ -1,29 +1,45 @@
 package mrsculk;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
 
-/** The hunting ground: a ruined sculk city inside a ring of rock, raised a few chunks per tick. */
+/**
+ * The hunting ground: a ruined sculk city inside a ring of rock, raised a few chunks per tick.
+ * Three levels: catacombs under the streets, the city itself, and a gallery that circles above the roofs.
+ */
 final class Arena {
     static final ResourceKey<Level> DIM = ResourceKey.create(Registries.DIMENSION, MrSculk.id("depths"));
     private static final ResourceKey<LootTable> SUPPLIES = ResourceKey.create(Registries.LOOT_TABLE, MrSculk.id("chests/hunt_supplies"));
-    private static final int R = 64, N = 129, Y0 = 58, H = 52;
+    private static final int R = 96, N = 2 * R + 1, Y0 = 44, H = 66;
+    /** Catacomb floor block, its headroom, and the gallery's deck block. */
+    private static final int CF = 48, CH = 6, DECK = 73;
+    private static final int[] GRID = {-64, -32, 0, 32, 64};
+    /** Anyone below this has fallen out of the world. */
+    static final int FLOOR = Y0 + 1;
+    /** Bells of the arena that stands now; ringing one opens the monster's Core. */
+    static final List<BlockPos> BELLS = new ArrayList<>();
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
 
     private final ServerLevel level;
     private final BlockState[] cells = new BlockState[N * N * H];
     private final int[] top = new int[N * N];
+    private final List<BlockPos> bells = new ArrayList<>();
     private final Random r;
     private int chunk;
 
@@ -31,11 +47,27 @@ final class Arena {
         this.level = level;
         r = new Random(seed);
         terrain();
-        for (int i = 0; i < 26; i++) house();
-        for (int i = 0; i < 24; i++) pillar();
-        for (int i = 0; i < 110; i++) lamp();
-        for (int z = 18; z < 56; z += 9) for (int side : new int[] {-5, 5}) for (int end : new int[] {-1, 1}) lamp(side, z * end);
-        for (int i = 0; i < 40; i++) growth();
+        catacombs();
+        for (int i = 0; i < 56; i++) house();
+        for (int i = 0; i < 46; i++) pillar();
+        for (int s : new int[] {-1, 1}) {
+            flight(32, 8 * s, 0, s);
+            flight(-32, 8 * s, 0, s);
+            flight(8 * s, 32, s, 0);
+            flight(8 * s, -32, s, 0);
+        }
+        for (int[] g : new int[][] {{64, 0}, {-64, 0}, {0, 64}, {0, -64}, {64, 32}, {-64, -32}, {-32, 64}, {32, -64}}) shaft(g[0] + 3, g[1] + 3);
+        gallery();
+        for (int i = 0; i < 220; i++) lamp();
+        for (int z = 18; z < 86; z += 9)
+            for (int side : new int[] {-5, 5})
+                for (int end : new int[] {-1, 1}) {
+                    lamp(side, z * end);
+                    lamp(z * end, side);
+                }
+        for (int i = 0; i < 90; i++) growth();
+        for (int[] b : new int[][] {{24, 24}, {-24, 24}, {-24, -24}, {24, -24}, {59, 34}, {-34, 59}, {-59, -34}, {34, -59}}) bell(b[0], top(b[0], b[1]), b[1]);
+        bell(0, CF + 1, 0);
     }
 
     private void put(int x, int y, int z, Block b) {
@@ -68,13 +100,13 @@ final class Arena {
                 double flat = Math.clamp((d - 15) / 8, 0, 1);
                 int h = 65 + (int) Math.round(wave(x, z, p) * 2.4 * flat);
                 top[(x + R) * N + z + R] = h;
-                boolean wall = d > 59 + wave(x * 2, z * 2, p);
+                boolean wall = d > 90 + wave(x * 2, z * 2, p);
                 int cap = wall ? 65 + 26 + (int) (wave(x * 3, z * 3, p + 1) * 6) : h;
                 boolean sculk = wave(x * 1.7, z * 1.7, p + 3) > 0.15;
                 for (int y = Y0; y < Math.min(cap, Y0 + H); y++)
                     put(x, y, z, y == Y0 ? Blocks.BEDROCK : y == cap - 1 && sculk ? Blocks.SCULK
                         : r.nextInt(6) == 0 ? Blocks.TUFF : r.nextInt(8) == 0 ? Blocks.COBBLED_DEEPSLATE : Blocks.DEEPSLATE);
-                if (d > 61) for (int y = Math.min(cap, Y0 + H); y < Y0 + H; y++) put(x, y, z, Blocks.BARRIER);
+                if (d > 92) for (int y = Math.min(cap, Y0 + H); y < Y0 + H; y++) put(x, y, z, Blocks.BARRIER);
                 // The two old streets that cross at the lab.
                 if (!wall && d > 14 && (Math.abs(x) < 3 || Math.abs(z) < 3) && r.nextInt(5) > 0) put(x, h - 1, z, brick());
             }
@@ -86,7 +118,7 @@ final class Arena {
     }
 
     private void house() {
-        int[] c = spot(20, 50);
+        int[] c = spot(20, 82);
         int w = 3 + r.nextInt(3), l = 3 + r.nextInt(4), h = 5 + r.nextInt(6), y = top(c[0], c[1]);
         if (Math.abs(c[0]) < w + 7 || Math.abs(c[1]) < l + 3) return;
         boolean floor2 = h > 7;
@@ -110,7 +142,7 @@ final class Arena {
     }
 
     private void pillar() {
-        int[] c = spot(18, 54);
+        int[] c = spot(18, 84);
         if (Math.abs(c[0]) < 8) return; // the avenue where everyone arrives stays open
         int y = top(c[0], c[1]), h = 9 + r.nextInt(16);
         for (int k = -2; k < h; k++) {
@@ -123,8 +155,8 @@ final class Arena {
     }
 
     private void lamp() {
-        int[] c = spot(16, 56);
-        if (Math.abs(c[0]) > 4) lamp(c[0], c[1]);
+        int[] c = spot(16, 86);
+        if (Math.abs(c[0]) > 4 && Math.abs(c[1]) > 4) lamp(c[0], c[1]);
     }
 
     private void lamp(int x, int z) {
@@ -137,17 +169,159 @@ final class Arena {
     }
 
     private void growth() {
-        int[] c = spot(16, 56);
+        int[] c = spot(16, 86);
         int y = top(c[0], c[1]);
         put(c[0], y - 1, c[1], Blocks.SCULK);
         put(c[0], y, c[1], r.nextInt(3) == 0 ? Blocks.SCULK_CATALYST : Blocks.SCULK_SENSOR);
     }
 
+    // ---- the level below
+
+    private static int at(int x, int z) {
+        return (x + R) * N + z + R;
+    }
+
+    /** Wide corridors under the streets, a room at every crossing and a crypt under the lab. */
+    private void catacombs() {
+        boolean[] open = new boolean[N * N];
+        for (int g : GRID)
+            for (int t = -78; t <= 78; t++) {
+                if (g * g + t * t > 78 * 78) continue;
+                for (int w = -2; w <= 2; w++) {
+                    open[at(g + w, t)] = true;
+                    open[at(t, g + w)] = true;
+                }
+                if (Math.floorMod(t, 16) == 8) {
+                    put(g + 2, CF + 1, t, Blocks.SOUL_LANTERN);
+                    put(t, CF + 1, g + 2, Blocks.SOUL_LANTERN);
+                }
+            }
+        for (int gx : GRID)
+            for (int gz : GRID) {
+                if (gx * gx + gz * gz > 78 * 78) continue;
+                int half = gx == 0 && gz == 0 ? 7 : 4;
+                for (int x = -half; x <= half; x++) for (int z = -half; z <= half; z++) open[at(gx + x, gz + z)] = true;
+            }
+        for (int x = -R + 1; x < R; x++)
+            for (int z = -R + 1; z < R; z++) {
+                boolean beside = false;
+                for (int i = -1; i <= 1 && !beside; i++) for (int k = -1; k <= 1; k++) beside |= open[at(x + i, z + k)];
+                if (open[at(x, z)]) {
+                    BlockState light = cells[(at(x, z)) * H + CF + 1 - Y0];
+                    put(x, CF, z, r.nextInt(7) == 0 ? Blocks.SCULK : r.nextInt(3) == 0 ? Blocks.DEEPSLATE_TILES : Blocks.POLISHED_DEEPSLATE);
+                    for (int y = CF + 1; y <= CF + CH; y++) put(x, y, z, AIR);
+                    if (light != null && light.is(Blocks.SOUL_LANTERN)) put(x, CF + 1, z, light);
+                    put(x, CF + CH + 1, z, brick());
+                } else if (beside) {
+                    for (int y = CF; y <= CF + CH + 1; y++) put(x, y, z, brick());
+                }
+            }
+        for (int gx : GRID)
+            for (int gz : GRID) {
+                if (gx * gx + gz * gz > 78 * 78 || gx == 0 && gz == 0) continue;
+                put(gx - 3, CF + 1, gz - 3, Blocks.SOUL_LANTERN);
+                put(gx - 3, CF + 1, gz + 3, Blocks.SOUL_LANTERN);
+                if (r.nextInt(5) < 3) put(gx + 3, CF + 1, gz - 3, Blocks.CHEST);
+            }
+        for (int x : new int[] {-6, 6}) for (int z : new int[] {-6, 6}) put(x, CF + 1, z, Blocks.SOUL_LANTERN);
+    }
+
+    private static Direction way(int dx, int dz) {
+        return dz > 0 ? Direction.SOUTH : dz < 0 ? Direction.NORTH : dx > 0 ? Direction.EAST : Direction.WEST;
+    }
+
+    /** A flight of stairs from the street into the corridor below; (dx, dz) is the way down. */
+    private void flight(int x, int z, int dx, int dz) {
+        BlockState step = Blocks.DEEPSLATE_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, way(-dx, -dz));
+        int y = top(x, z);
+        for (int i = 0; y - 1 - i > CF; i++) {
+            int sy = y - 1 - i;
+            for (int w = -1; w <= 1; w++) {
+                int px = x + dx * i + dz * w, pz = z + dz * i + dx * w;
+                if (sy <= CF + CH + 1) for (int k = CF + 1; k < sy; k++) put(px, k, pz, brick());
+                put(px, sy, pz, step);
+                for (int k = sy + 1; k <= sy + 5; k++) put(px, k, pz, AIR);
+            }
+        }
+        lamp(x - dx * 2 + dz * 3, z - dz * 2 + dx * 3);
+        lamp(x - dx * 2 - dz * 3, z - dz * 2 - dx * 3);
+    }
+
+    /** A narrow well with a ladder, down into a room. */
+    private void shaft(int x, int z) {
+        BlockState ladder = Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.NORTH);
+        int y = top(x, z);
+        for (int k = CF + 1; k < y; k++) {
+            put(x, k, z, ladder);
+            put(x, k, z + 1, brick());
+        }
+        for (int k = y; k < y + 3; k++) put(x, k, z, AIR);
+        put(x, y, z + 1, Blocks.CHISELED_DEEPSLATE);
+        put(x, y + 1, z + 1, Blocks.SOUL_LANTERN);
+    }
+
+    // ---- the level above
+
+    /** A walkway around the city over the rooftops, on pillars, with a ramp from each street. */
+    private void gallery() {
+        for (int x = -54; x <= 54; x++)
+            for (int z = -54; z <= 54; z++) {
+                double d = Math.sqrt(x * x + z * z);
+                if (d >= 49.5 && d < 52.5) {
+                    put(x, DECK, z, r.nextInt(30) == 0 ? AIR : r.nextInt(4) == 0 ? Blocks.DEEPSLATE_TILES.defaultBlockState() : Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+                    for (int k = 1; k <= 4; k++) put(x, DECK + k, z, AIR);
+                } else if (d >= 48.5 && d < 53.5) {
+                    put(x, DECK, z, brick());
+                    put(x, DECK + 1, z, r.nextInt(3) == 0 ? Blocks.DEEPSLATE_BRICK_WALL.defaultBlockState() : AIR);
+                }
+            }
+        for (int i = 0; i < 12; i++) {
+            double a = Math.toRadians(15 + 30 * i);
+            int cx = (int) Math.round(Math.cos(a) * 51), cz = (int) Math.round(Math.sin(a) * 51);
+            for (int y = top(cx, cz) - 2; y < DECK; y++)
+                for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) if (x == 0 || z == 0) put(cx + x, y, cz + z, y % 5 == 0 ? Blocks.POLISHED_BASALT : brick());
+        }
+        ramp(0, 1);
+        ramp(0, -1);
+        ramp(1, 0);
+        ramp(-1, 0);
+    }
+
+    /** Climbs from the street towards the centre and lands on the gallery; (dx, dz) points outwards. */
+    private void ramp(int dx, int dz) {
+        BlockState step = Blocks.DEEPSLATE_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, way(-dx, -dz));
+        int y = top(dx * 60, dz * 60), n = DECK - y;
+        // Stairs at y..DECK, then one flat block through the parapet.
+        for (int i = 0; i <= n + 1; i++) {
+            int d = 54 + n - i, by = Math.min(y + i, DECK);
+            for (int w = -1; w <= 1; w++) {
+                int px = dx * d + dz * w, pz = dz * d + dx * w;
+                for (int k = y - 2; k < by; k++) put(px, k, pz, brick());
+                put(px, by, pz, i > n ? Blocks.POLISHED_DEEPSLATE.defaultBlockState() : step);
+                for (int k = by + 1; k <= by + 4; k++) put(px, k, pz, AIR);
+            }
+        }
+    }
+
+    /** A bell on a plinth, lit so it can be found. */
+    private void bell(int x, int y, int z) {
+        for (int i = -1; i <= 1; i++)
+            for (int k = -1; k <= 1; k++) {
+                put(x + i, y - 1, z + k, Blocks.POLISHED_DEEPSLATE);
+                for (int q = 0; q < 4; q++) put(x + i, y + q, z + k, AIR);
+            }
+        put(x, y, z, Blocks.CHISELED_DEEPSLATE);
+        put(x, y + 1, z, Blocks.BELL);
+        put(x + 1, y, z, Blocks.SOUL_LANTERN);
+        put(x - 1, y, z, Blocks.SOUL_LANTERN);
+        bells.add(new BlockPos(x, y + 1, z));
+    }
+
     /** Places a few chunks; true once the ground is ready. */
     boolean step() {
-        int side = 9;
-        for (int n = 0; n < 5 && chunk < side * side; n++, chunk++) {
-            int cx = chunk / side - 4, cz = chunk % side - 4;
+        int side = 13;
+        for (int n = 0; n < 3 && chunk < side * side; n++, chunk++) {
+            int cx = chunk / side - 6, cz = chunk % side - 6;
             level.getChunk(cx, cz);
             BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
             for (int x = Math.max(-R, cx * 16); x <= Math.min(R, cx * 16 + 15); x++)
@@ -168,10 +342,12 @@ final class Arena {
             BlockPos at = new BlockPos(-8, 64, -7);
             t.placeInWorld(level, at, at, new StructurePlaceSettings(), level.random, Block.UPDATE_CLIENTS);
         });
+        BELLS.clear();
+        BELLS.addAll(bells);
         return true;
     }
 
-    /** Hunters start on the southern street, the monster at the lab's far side. */
+    /** Top of the ground at a spot. Hunters start on the southern street, the monster at the lab's far side. */
     static Vec3 spawn(ServerLevel level, double x, double z) {
         for (int y = Y0 + H - 1; y > Y0; y--) {
             BlockPos p = BlockPos.containing(x, y, z);
