@@ -1,5 +1,5 @@
 {
-  "ambient_light": 0.16,
+  "ambient_light": 0.34,
   "attributes": {
     "minecraft:audio/ambient_sounds": {
       "mood": {
@@ -15,8 +15,8 @@
       "explodes": false
     },
     "minecraft:gameplay/respawn_anchor_works": false,
-    "minecraft:visual/fog_color": "#06181d",
-    "minecraft:visual/sky_color": "#020a0d"
+    "minecraft:visual/fog_color": "#12404a",
+    "minecraft:visual/sky_color": "#0a2a33"
   },
   "coordinate_scale": 1.0,
   "has_ceiling": false,

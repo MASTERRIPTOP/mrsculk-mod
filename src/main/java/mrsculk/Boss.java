@@ -65,7 +65,6 @@ public final class Boss extends Monster {
         xpReward = 500;
         setPersistenceRequired();
         bar.setDarkenScreen(true);
-        bar.setCreateWorldFog(true);
     }
 
     static AttributeSupplier.Builder attributes() {

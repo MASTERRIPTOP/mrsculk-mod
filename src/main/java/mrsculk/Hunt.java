@@ -117,8 +117,8 @@ final class Hunt {
         for (UUID u : hunters) {
             ServerPlayer p = s.getPlayerList().getPlayer(u);
             if (p == null) continue;
-            double a = Math.PI / 2 + (i++ - hunters.size() / 2.0) * 0.09;
-            enter(p, Arena.spawn(l, Math.cos(a) * 46 + 0.5, Math.sin(a) * 46 + 0.5), 180);
+            enter(p, Arena.spawn(l, (i % 3 - 1) * 2 + 0.5, 48.5 - i / 3 * 2), 180);
+            i++;
             title(p, "hunt.mrsculk.title_hunter");
         }
         joined = i;

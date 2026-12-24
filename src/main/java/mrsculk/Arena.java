@@ -33,7 +33,8 @@ final class Arena {
         terrain();
         for (int i = 0; i < 26; i++) house();
         for (int i = 0; i < 24; i++) pillar();
-        for (int i = 0; i < 46; i++) lamp();
+        for (int i = 0; i < 110; i++) lamp();
+        for (int z = 18; z < 56; z += 9) for (int side : new int[] {-5, 5}) for (int end : new int[] {-1, 1}) lamp(side, z * end);
         for (int i = 0; i < 40; i++) growth();
     }
 
@@ -87,7 +88,7 @@ final class Arena {
     private void house() {
         int[] c = spot(20, 50);
         int w = 3 + r.nextInt(3), l = 3 + r.nextInt(4), h = 5 + r.nextInt(6), y = top(c[0], c[1]);
-        if (Math.abs(c[0]) < w + 3 || Math.abs(c[1]) < l + 3) return;
+        if (Math.abs(c[0]) < w + 7 || Math.abs(c[1]) < l + 3) return;
         boolean floor2 = h > 7;
         for (int x = -w; x <= w; x++)
             for (int z = -l; z <= l; z++) {
@@ -110,6 +111,7 @@ final class Arena {
 
     private void pillar() {
         int[] c = spot(18, 54);
+        if (Math.abs(c[0]) < 8) return; // the avenue where everyone arrives stays open
         int y = top(c[0], c[1]), h = 9 + r.nextInt(16);
         for (int k = -2; k < h; k++) {
             int w = k < 2 || k > h - 3 ? 2 : 1;
@@ -122,7 +124,12 @@ final class Arena {
 
     private void lamp() {
         int[] c = spot(16, 56);
-        int y = top(c[0], c[1]);
+        if (Math.abs(c[0]) > 4) lamp(c[0], c[1]);
+    }
+
+    private void lamp(int x, int z) {
+        int[] c = {x, z};
+        int y = top(x, z);
         put(c[0], y - 1, c[1], Blocks.POLISHED_DEEPSLATE);
         put(c[0], y, c[1], Blocks.POLISHED_DEEPSLATE);
         put(c[0], y + 1, c[1], Blocks.CHISELED_DEEPSLATE);

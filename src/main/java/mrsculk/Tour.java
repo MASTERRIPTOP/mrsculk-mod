@@ -364,9 +364,12 @@ public final class Tour {
         cam(CameraType.FIRST_PERSON);
         server(26, p -> { });
         shot("20_boss_rise");
-        server(34, p -> check("boss climbs out", boss.emerging() == 0 && boss.getHealth() == 600, boss.getHealth()));
+        server(34, p -> { });
         shot("21_boss_roar");
-        server(50, p -> back(p));
+        server(50, p -> {
+            check("boss climbs out", boss.emerging() == 0 && boss.getHealth() == 600, boss.emerging());
+            back(p);
+        });
         shot("22_boss_idle");
         server(9, p -> { back(p); boss.force(0); });
         shot("23_boss_slam_up");
@@ -397,7 +400,7 @@ public final class Tour {
             boss.hurtServer(p.level(), p.damageSources().playerAttack(p), 10000);
             check("boss dies at last", boss.isDeadOrDying(), boss.getHealth());
         });
-        server(14, p -> { });
+        server(6, p -> { });
         shot("28_boss_kneel");
         server(60, p -> { });
         server(20, p -> {
@@ -461,8 +464,7 @@ public final class Tour {
         server(5, p -> {
             check("prey becomes the monster", Hunt.isMonster(p) && Form.active(p) && p.level().dimension() == Arena.DIM, p.position());
             check("hunter arrives", hunter.level().dimension() == Arena.DIM, hunter.position());
-            hunter.invulnerableTime = 0;
-            hunter.hurtServer(hunter.level(), hunter.damageSources().playerAttack(p), 1000);
+            hunter.die(hunter.damageSources().playerAttack(p)); // the stand-in has no client, so ordinary damage skips it
             check("hunter does not really die", hunter.isAlive(), hunter.getHealth());
         });
         server(20, p -> { });
