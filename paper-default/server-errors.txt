@@ -1,0 +1,16 @@
+ - MrSculk (1.0.0)
+[15:42:57 INFO]: Found new data pack MrSculk/lab, loading it automatically
+[15:42:57 INFO]: Found new data pack paper, loading it automatically
+[15:42:58 ERROR]: No key layers in MapLike[{}]
+[15:42:59 INFO]: [MrSculk] Loading server plugin MrSculk v1.0.0
+[15:43:01 INFO]: [MrSculk] Enabling MrSculk v1.0.0
+[15:44:08 INFO]: UUID of player MrSculk_M is 6e12db9e-c4fb-33a9-a3d7-8dbe5deb56a1
+[15:44:10 INFO]: System chat: MrSculk_M joined the game
+[15:44:10 INFO]: MrSculk_M[/127.0.0.1:39104] logged in with entity id 1 at ([minecraft:overworld]6.5, -60.0, -7.5)
+[15:44:44 INFO]: Готово: MrSculk_M, душ 0
+[15:44:44 INFO]: Готово: MrSculk_M, душ 0
+[15:44:44 INFO]: Готово: MrSculk_M, душ 0
+[15:44:44 INFO]: Готово: MrSculk_M, душ 10
+[15:45:11 INFO]: [MrSculk] Disabling MrSculk v1.0.0
+[15:45:11 INFO]: MrSculk_M lost connection: Disconnected
+[15:45:11 INFO]: System chat: MrSculk_M left the game

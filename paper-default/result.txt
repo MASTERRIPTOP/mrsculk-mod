@@ -1,0 +1,7 @@
+PAPER BUILD 278 STABLE
+SERVER ok
+HTTP/2 200 
+content-type: application/zip
+x-content-type-options: nosniff
+content-length: 29655
+JOINED yes

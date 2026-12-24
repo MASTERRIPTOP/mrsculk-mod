@@ -1,0 +1,60 @@
+[15:43:01 INFO]: Prepared spawn area in 1024 ms
+[15:43:01 INFO]: Loading 0 persistent chunks for level 'minecraft:the_nether'...
+[15:43:01 INFO]: Preparing spawn area: 100%
+[15:43:01 INFO]: Prepared spawn area in 697 ms
+[15:43:01 INFO]: Loading 0 persistent chunks for level 'minecraft:the_end'...
+[15:43:01 INFO]: Preparing spawn area: 100%
+[15:43:01 INFO]: Prepared spawn area in 177 ms
+[15:43:01 INFO]: Done preparing level "world" (1.207s)
+[15:43:01 INFO]: [MrSculk] Enabling MrSculk v1.0.0
+[15:43:01 INFO]: [spark] Starting background profiler...
+[15:43:02 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[15:43:02 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[15:43:02 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[15:43:02 INFO]: Running delayed init tasks
+[15:43:02 INFO]: Done (9.357s)! For help, type "help"
+[15:43:02 INFO]: *************************************************************************************
+[15:43:02 INFO]: This is the first time you're starting this server.
+[15:43:02 INFO]: It's recommended you read our 'Getting Started' documentation for guidance.
+[15:43:02 INFO]: View this and more helpful information here: https://docs.papermc.io/paper/next-steps
+[15:43:02 INFO]: *************************************************************************************
+[15:44:08 INFO]: UUID of player MrSculk_M is 6e12db9e-c4fb-33a9-a3d7-8dbe5deb56a1
+[15:44:10 INFO]: System chat: MrSculk_M joined the game
+[15:44:10 INFO]: MrSculk_M[/127.0.0.1:39104] logged in with entity id 1 at ([minecraft:overworld]6.5, -60.0, -7.5)
+[15:44:44 INFO]: Готово: MrSculk_M, душ 0
+[15:44:44 INFO]: Готово: MrSculk_M, душ 0
+[15:44:44 INFO]: Готово: MrSculk_M, душ 0
+[15:44:44 INFO]: Готово: MrSculk_M, душ 10
+[15:45:11 INFO]: System chat: Stopping the server
+[15:45:11 INFO]: Stopping server
+[15:45:11 INFO]: [MrSculk] Disabling MrSculk v1.0.0
+[15:45:11 INFO]: Saving players
+[15:45:11 INFO]: MrSculk_M lost connection: Disconnected
+[15:45:11 INFO]: System chat: MrSculk_M left the game
+[15:45:11 INFO]: Saving worlds
+[15:45:11 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[15:45:11 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:overworld'
+[15:45:11 INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:overworld'
+[15:45:11 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:overworld'
+[15:45:11 INFO]: [ChunkHolderManager] Saved 1521 block chunks, 289 entity chunks, 0 poi chunks in world 'minecraft:overworld' in 0.49s
+[15:45:11 INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:overworld'
+[15:45:11 INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:overworld'
+[15:45:11 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[15:45:11 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:the_nether'
+[15:45:11 INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:the_nether'
+[15:45:11 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:the_nether'
+[15:45:11 INFO]: [ChunkHolderManager] Saved 0 block chunks, 0 entity chunks, 0 poi chunks in world 'minecraft:the_nether' in 0.00s
+[15:45:11 INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:the_nether'
+[15:45:11 INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:the_nether'
+[15:45:11 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[15:45:11 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:the_end'
+[15:45:11 INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:the_end'
+[15:45:11 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:the_end'
+[15:45:11 INFO]: [ChunkHolderManager] Saved 0 block chunks, 0 entity chunks, 0 poi chunks in world 'minecraft:the_end' in 0.00s
+[15:45:11 INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:the_end'
+[15:45:11 INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:the_end'
+[15:45:11 INFO]: Waiting for all RegionFile I/O tasks to complete...
+[15:45:11 INFO]: All RegionFile I/O tasks to complete
+[15:45:11 INFO]: [MoonriseCommon] Awaiting termination of worker pool for up to 60s...
+[15:45:11 INFO]: [MoonriseCommon] Awaiting termination of I/O pool for up to 60s...
+STOPPED
