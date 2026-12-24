@@ -225,7 +225,7 @@ public final class SelfTest {
         });
         step(5, p -> { });
         step(20, p -> { check("broken Core kills, totem or not", p.isDead() && !Form.active(p), p.getHealth()); clean(p); p.spigot().respawn(); });
-        step(5, p -> check("human again", !p.isDead() && Fx.max(p) == 20 && p.getInventory().getChestplate() == null, p.isDead() + " " + p.getInventory().getChestplate()));
+        step(5, p -> check("human again", !p.isDead() && Fx.max(p) == 20 && Items.id(p.getInventory().getChestplate()).isEmpty(), p.isDead() + " " + p.getInventory().getChestplate()));
 
         // ---- the boss
         step(30, p -> {

@@ -2,6 +2,8 @@ package mrsculk.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import mrsculk.Boss;
+import mrsculk.ClientState;
+import mrsculk.Form;
 import mrsculk.MrSculk;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -46,7 +48,13 @@ final class BossRenderer extends EntityRenderer<Boss, BossRenderer.Holder> {
 
     @Override
     public void submit(Holder s, PoseStack pose, SubmitNodeCollector out, CameraRenderState camera) {
+        // While he climbs out, the part still underground stays under it.
+        ClientState.View v = ClientState.get(s.body.id);
+        float left = v == null ? 0 : v.left(v.state.emerge());
+        pose.pushPose();
+        pose.translate(0, -s.body.boundingBoxHeight * left / Form.EMERGE_TICKS, 0);
         body.submit(s.body, pose, out, camera);
+        pose.popPose();
     }
 
     // Tentacles reach far past the body, so do not cull by the body alone.

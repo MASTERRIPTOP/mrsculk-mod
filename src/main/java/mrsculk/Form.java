@@ -9,7 +9,10 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
+import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.BossEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -41,6 +44,8 @@ public final class Form {
     /** State that need not survive a restart. */
     static final class Live {
         final int[] cooldown = new int[Abilities.COUNT];
+        /** Core, souls and mass, shown with the game's own bar so the mod draws nothing over the HUD itself. */
+        final ServerBossEvent bar = new ServerBossEvent(Component.empty(), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.PROGRESS);
         int emerge, storm, sinceHurt = 9999;
         boolean dirty = true;
     }
@@ -48,7 +53,7 @@ public final class Form {
     /** Puts back the form a player had before a hunt changed it. */
     static void restore(ServerPlayer p, CompoundTag saved) {
         p.getPersistentData().put(KEY, saved.copy());
-        LIVE.remove(p.getUUID());
+        forget(p);
         body(p);
         if (!active(p)) p.removeEffect(MobEffects.NIGHT_VISION);
         Net.sync(p);
@@ -61,7 +66,8 @@ public final class Form {
     }
 
     static void forget(Player p) {
-        LIVE.remove(p.getUUID());
+        Live l = LIVE.remove(p.getUUID());
+        if (l != null) l.bar.removeAllPlayers();
     }
 
     static CompoundTag data(Player p) {
@@ -158,6 +164,9 @@ public final class Form {
         level.sendParticles(ParticleTypes.SCULK_SOUL, p.getX(), p.getY(0.5), p.getZ(), 60, 0.5, 0.9, 0.5, 0.06);
         sound(p, SoundEvents.WARDEN_ROAR, 2f, 0.8f);
         p.sendSystemMessage(Component.translatable("msg.mrsculk.become"));
+        Object[] keys = new Object[Abilities.COUNT];
+        for (int i = 0; i < keys.length; i++) keys[i] = Component.keybind("key.mrsculk." + i).withStyle(ChatFormatting.AQUA);
+        p.sendSystemMessage(Component.translatable("msg.mrsculk.keys", keys).withStyle(ChatFormatting.GRAY));
         Net.sync(p);
     }
 
@@ -165,6 +174,7 @@ public final class Form {
         data(p).putBoolean("on", false);
         data(p).putInt("mass", 0);
         data(p).putInt("exposed", 0);
+        live(p).bar.removeAllPlayers();
         body(p);
         p.removeEffect(MobEffects.NIGHT_VISION);
         if (p.getHealth() > p.getMaxHealth()) p.setHealth(p.getMaxHealth());
@@ -223,8 +233,22 @@ public final class Form {
         if (p.tickCount % 20 == 0) second(p, l, d, level);
         if (l.dirty || p.tickCount % 10 == 0) {
             l.dirty = false;
+            bar(p, l);
             Net.sync(p);
         }
+    }
+
+    private static void bar(ServerPlayer p, Live l) {
+        // A respawn makes a new player object; the bar must follow it.
+        if (!l.bar.getPlayers().contains(p)) {
+            l.bar.removeAllPlayers();
+            l.bar.addPlayer(p);
+        }
+        int ex = exposed(p);
+        l.bar.setProgress(Math.clamp(core(p) / Cfg.CORE_HEALTH.get(), 0f, 1f));
+        l.bar.setColor(ex > 0 ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.BLUE);
+        l.bar.setName(ex > 0 ? Component.translatable("hud.mrsculk.bar_exposed", (ex + 19) / 20, souls(p), mass(p))
+            : Component.translatable("hud.mrsculk.bar", souls(p), mass(p)));
     }
 
     private static void second(ServerPlayer p, Live l, CompoundTag d, ServerLevel level) {

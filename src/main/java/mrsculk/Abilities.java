@@ -35,7 +35,11 @@ public final class Abilities {
     static void use(ServerPlayer p, int id) {
         if (id < 0 || id >= COUNT || !Form.active(p) || !p.isAlive() || p.isSpectator()) return;
         Form.Live l = Form.live(p);
-        if (l.emerge > 0 || l.cooldown[id] > 0) return;
+        if (l.emerge > 0) return;
+        if (l.cooldown[id] > 0) {
+            if (l.cooldown[id] > 10) Form.say(p, Component.translatable("msg.mrsculk.cooldown", Component.translatable("key.mrsculk." + id), (l.cooldown[id] + 19) / 20));
+            return;
+        }
         boolean done = switch (id) {
             case TENTACLE -> tentacles(p);
             case ECHO -> echo(p);

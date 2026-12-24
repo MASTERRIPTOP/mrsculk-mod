@@ -71,6 +71,7 @@ jobs:
           for i in $(seq 150); do grep -q 'joined the game' server.log && break; sleep 3; done
           snap() { sleep "$1"; import -window root "shots/$2.png"; }
           snap 12 p0_human
+          xdotool key r; sleep 1; xdotool key r; sleep 1
           echo "mrsculk on MrSculk_M" >&3; snap 6 p1_form
           echo "gamemode creative MrSculk_M" >&3; snap 4 p2_creative
           xdotool key F5; snap 3 p3_third_person; xdotool key F5; xdotool key F5
