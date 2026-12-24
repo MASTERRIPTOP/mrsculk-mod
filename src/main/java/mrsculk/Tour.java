@@ -21,7 +21,7 @@ import net.minecraftforge.event.TickEvent;
 
 /** CI only, stripped from the jar: plays every feature with a real player, checks it and takes pictures. */
 public final class Tour {
-    private record Step(int wait, Runnable run) {}
+    private record Step(int delay, Runnable run) {}
 
     private static final Deque<Step> STEPS = new ArrayDeque<>();
     private static final Minecraft MC = Minecraft.getInstance();
@@ -40,7 +40,7 @@ public final class Tour {
             if (wait-- > 0) return;
             Step s = STEPS.poll();
             if (s == null) return;
-            wait = s.wait;
+            wait = s.delay;
             s.run.run();
         });
     }

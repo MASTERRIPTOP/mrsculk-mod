@@ -9,6 +9,7 @@ import mrsculk.Net;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.world.entity.player.PlayerModelType;
@@ -39,29 +40,20 @@ public final class ClientInit {
     }
 
     public static void init(BusGroup bus) {
-        RegisterKeyMappingsEvent.getBus(bus).addListener(e -> {
+        RegisterKeyMappingsEvent.BUS.addListener(e -> {
             for (KeyMapping k : KEYS) e.register(k);
         });
-        EntityRenderersEvent.RegisterLayerDefinitions.getBus(bus).addListener(e -> {
+        EntityRenderersEvent.RegisterLayerDefinitions.BUS.addListener(e -> {
             e.registerLayerDefinition(SKIN, () -> SculkModels.skin(false));
             e.registerLayerDefinition(SKIN_SLIM, () -> SculkModels.skin(true));
             e.registerLayerDefinition(GROWTH, SculkModels.Growth::layer);
         });
-        EntityRenderersEvent.AddLayers.getBus(bus).addListener(ClientInit::layers);
-        AddGuiOverlayLayersEvent.getBus(bus).addListener(e -> e.getLayeredDraw().add(MrSculk.id("hud"), (g, d) -> Hud.draw(g)));
+        EntityRenderersEvent.AddLayers.BUS.addListener(ClientInit::layers);
+        AddGuiOverlayLayersEvent.BUS.addListener(e -> e.getLayeredDraw().add(MrSculk.id("hud"), (g, d) -> Hud.draw(g)));
         TickEvent.ClientTickEvent.Post.BUS.addListener(e -> keys());
         ClientPlayerNetworkEvent.LoggingOut.BUS.addListener(e -> ClientState.clear());
-        RenderLivingEvent.Pre.BUS.addListener((RenderLivingEvent.Pre<?, ?, ?> e) -> {
-            e.getPoseStack().pushPose();
-            if (e.getState() instanceof AvatarRenderState s) {
-                ClientState.View v = ClientState.get(s.id);
-                if (v != null) {
-                    float left = v.left(v.state.emerge());
-                    if (left > 0) e.getPoseStack().translate(0, -s.boundingBoxHeight * left / Form.EMERGE_TICKS, 0);
-                }
-            }
-        });
-        RenderLivingEvent.Post.BUS.addListener(e -> e.getPoseStack().popPose());
+        RenderLivingEvent.Pre.BUS.addListener(ClientInit::sink);
+        RenderLivingEvent.Post.BUS.addListener(ClientInit::unsink);
 
         if (Boolean.getBoolean("mrsculk.tour")) {
             try {
@@ -72,9 +64,25 @@ public final class ClientInit {
         }
     }
 
+    /** Hides the part of the body that has not climbed out of the ground yet. */
+    @SuppressWarnings("rawtypes")
+    private static void sink(RenderLivingEvent.Pre e) {
+        e.getPoseStack().pushPose();
+        if (e.getState() instanceof AvatarRenderState s) {
+            ClientState.View v = ClientState.get(s.id);
+            float left = v == null ? 0 : v.left(v.state.emerge());
+            if (left > 0) e.getPoseStack().translate(0, -s.boundingBoxHeight * left / Form.EMERGE_TICKS, 0);
+        }
+    }
+
+    @SuppressWarnings("rawtypes")
+    private static void unsink(RenderLivingEvent.Post e) {
+        e.getPoseStack().popPose();
+    }
+
     private static void layers(EntityRenderersEvent.AddLayers e) {
         for (PlayerModelType type : e.getModelTypes()) {
-            AvatarRenderer<?> r = e.getPlayerRenderer(type);
+            AvatarRenderer<AbstractClientPlayer> r = e.getPlayerRenderer(type);
             if (r != null) r.addLayer(new SculkLayer(r, e.getEntityModels(), type == PlayerModelType.SLIM));
         }
     }
