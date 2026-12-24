@@ -1,0 +1,50 @@
+name: build
+on:
+  push:
+    branches: [main, v1]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('build.gradle', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-
+      - run: chmod +x gradlew && ./gradlew build
+      - uses: actions/upload-artifact@v4
+        with: {name: mod, path: build/libs/*.jar}
+      - name: Dedicated server starts
+        run: |
+          mkdir -p run && echo eula=true > run/eula.txt
+          printf 'level-type=minecraft\\:flat\nonline-mode=false\ndifficulty=normal\ngenerate-structures=false\nspawn-protection=0\n' > run/server.properties
+          (./gradlew runServer > server.log 2>&1 || true) &
+          for i in $(seq 90); do grep -q 'Done (' server.log && break; sleep 3; done
+          sleep 5; pkill -TERM -f -- '--nogui' || true; sleep 10
+          grep -iE 'mrsculk|ERROR|Exception|Done \(' server.log | head -60
+          grep -q 'Done (' server.log
+      - name: Client tour
+        run: |
+          mkdir -p run/saves && cp -r run/world run/saves/tour && rm -f run/saves/tour/session.lock
+          printf 'renderDistance:6\nmaxFps:30\nonboardAccessibility:false\ntutorialStep:none\nskipMultiplayerWarning:true\npauseOnLostFocus:false\nlang:ru_ru\nguiScale:2\nsoundCategory_master:0.0\n' > run/options.txt
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 > /dev/null
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 1200 xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runClient -Ptour > client.log 2>&1 || true
+          grep -E 'TOUR|mrsculk.*(ERROR|WARN)|/ERROR\]|Exception|Caused by' client.log | head -120
+          grep -q 'TOUR END' client.log && ! grep -q 'TOUR FAIL' client.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tour
+          path: |
+            run/screenshots
+            client.log
+            server.log

@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[61,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="mrsculk"
+version="1.0.0"
+displayName="MrSculk_M"
+authors="MASTERRIPTOP"
+description='''Стань порождением Древнего Города. Вживи Ядро Вардена и зарази мир тишиной.'''
+
+[[dependencies.mrsculk]]
+    modId="forge"
+    mandatory=true
+    versionRange="[61,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.mrsculk]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.21.11]"
+    ordering="NONE"
+    side="BOTH"

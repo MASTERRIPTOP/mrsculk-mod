@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "SCS",
+    "SSS"
+  ],
+  "key": {
+    "S": "minecraft:sculk",
+    "C": "minecraft:sculk_catalyst"
+  },
+  "result": {
+    "count": 1,
+    "id": "mrsculk:infection_heart"
+  }
+}

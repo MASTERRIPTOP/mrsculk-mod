@@ -1,0 +1,49 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '[7.0.3,8)'
+}
+
+version = '1.0.0'
+group = 'mrsculk'
+base.archivesName = 'mrsculk-forge-1.21.11'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+minecraft {
+    mappings channel: 'official', version: '1.21.11'
+    runs {
+        configureEach {
+            workingDir = layout.projectDirectory.dir('run')
+        }
+        register('client') {
+            // Only the CI tour passes these; a normal runClient ignores them.
+            if (project.hasProperty('tour')) {
+                systemProperty 'mrsculk.tour', 'true'
+                args '--quickPlaySingleplayer', 'tour', '--width', '1280', '--height', '720', '--username', 'MrSculk_M'
+            }
+        }
+        register('server') {
+            args '--nogui'
+        }
+    }
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+}
+
+dependencies {
+    implementation minecraft.dependency('net.minecraftforge:forge:1.21.11-61.1.9')
+    annotationProcessor 'net.minecraftforge:eventbus-validator:7.0.1'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// The self-test never ships to players.
+tasks.named('jar') {
+    exclude 'mrsculk/Tour*.class'
+}
