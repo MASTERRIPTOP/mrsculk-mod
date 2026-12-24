@@ -25,7 +25,6 @@ import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.event.entity.living.LivingUseTotemEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 
 final class Events {
@@ -54,7 +53,6 @@ final class Events {
         PlayerEvent.StartTracking.BUS.addListener(e -> {
             if (e.getTarget() instanceof ServerPlayer t && Form.active(t)) Net.syncTo(t, (ServerPlayer) e.getEntity());
         });
-        LivingUseTotemEvent.BUS.addListener(Events::totem);
         TickEvent.ServerTickEvent.Post.BUS.addListener(e -> Hunt.flush(e.server()));
         RegisterCommandsEvent.BUS.addListener(Events::commands);
         LootTableLoadEvent.BUS.addListener(Events::loot);
@@ -75,10 +73,6 @@ final class Events {
         Net.sync(p);
     }
 
-    private static boolean totem(LivingUseTotemEvent e) {
-        return Cfg.NO_TOTEMS.get() && Form.active(e.getEntity());
-    }
-
     /** Untouchable while climbing out of the ground. */
     private static boolean attack(LivingAttackEvent e) {
         return e.getEntity() instanceof ServerPlayer p && Form.active(p) && Form.live(p).emerge > 0
@@ -95,7 +89,11 @@ final class Events {
 
     private static void damage(LivingDamageEvent e) {
         if (e.getEntity() instanceof ServerPlayer p && Form.active(p) && !e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY))
-            e.setAmount(Form.hitCore(p, e.getSource(), e.getAmount()));
+        {
+            float amount = Form.hitCore(p, e.getSource(), e.getAmount());
+            if (amount >= p.getHealth() && Cfg.NO_TOTEMS.get()) Form.rejectTotems(p);
+            e.setAmount(amount);
+        }
     }
 
     private static boolean death(LivingDeathEvent e) {

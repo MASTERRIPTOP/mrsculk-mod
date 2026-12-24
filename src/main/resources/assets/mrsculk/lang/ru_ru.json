@@ -42,6 +42,7 @@
   "cmd.mrsculk.on": "%s теперь скалк-существо",
   "cmd.mrsculk.off": "%s снова человек",
   "cmd.mrsculk.souls": "Душ у %s: %s",
+  "msg.mrsculk.totem": "§3Тотем не признаёт в тебе живого",
   "key.mrsculk.6": "Шторм щупалец",
   "key.mrsculk.panel": "Вид панели",
   "entity.mrsculk.boss": "MrSculk_M, порождение тишины",

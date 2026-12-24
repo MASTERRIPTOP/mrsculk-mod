@@ -319,7 +319,8 @@ public final class Tour {
             mob = spawn(p, EntityType.HUSK, 3, false);
             p.invulnerableTime = 0;
             p.hurtServer(p.level(), p.damageSources().mobAttack(mob), 10000);
-            check("totem refused", p.getOffhandItem().is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING) && Form.live(p).emerge > 0, p.getOffhandItem());
+            check("totem refused", p.getInventory().contains(new ItemStack(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)) && p.getOffhandItem().isEmpty() && Form.live(p).emerge > 0 && p.getHealth() > 0,
+                p.getOffhandItem() + " " + p.getHealth());
             Form.live(p).emerge = 0;
             Form.data(p).putInt("exposed", 0);
             p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);

@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -13,6 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -308,6 +310,24 @@ public final class Form {
             expose(p, EXPOSED);
         }
         return amount;
+    }
+
+    /**
+     * Slips totems out of the hands just before a lethal blow lands. Cancelling LivingUseTotemEvent is no good:
+     * this Forge then skips death as well, and the player is stuck at zero health.
+     */
+    static void rejectTotems(ServerPlayer p) {
+        for (InteractionHand hand : InteractionHand.values()) {
+            ItemStack s = p.getItemInHand(hand);
+            if (!s.has(DataComponents.DEATH_PROTECTION)) continue;
+            p.setItemInHand(hand, ItemStack.EMPTY);
+            int free = -1;
+            for (int i = 35; i >= 0 && free < 0; i--)
+                if (i != p.getInventory().getSelectedSlot() && p.getInventory().getItem(i).isEmpty()) free = i;
+            if (free >= 0) p.getInventory().setItem(free, s);
+            else p.drop(s, false);
+            p.sendSystemMessage(Component.translatable("msg.mrsculk.totem"));
+        }
     }
 
     static void expose(ServerPlayer p, int ticks) {

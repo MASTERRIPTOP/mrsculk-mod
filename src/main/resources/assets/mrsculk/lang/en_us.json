@@ -42,6 +42,7 @@
   "cmd.mrsculk.on": "%s is now a sculk being",
   "cmd.mrsculk.off": "%s is human again",
   "cmd.mrsculk.souls": "Souls of %s: %s",
+  "msg.mrsculk.totem": "§3The totem sees nothing alive in you",
   "key.mrsculk.6": "Tentacle storm",
   "key.mrsculk.panel": "Panel view",
   "entity.mrsculk.boss": "MrSculk_M, Spawn of Silence",
