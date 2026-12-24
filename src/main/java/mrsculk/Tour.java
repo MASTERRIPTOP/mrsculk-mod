@@ -34,16 +34,13 @@ public final class Tour {
         TickEvent.ClientTickEvent.Post.BUS.addListener(e -> {
             if (MC.player == null || MC.screen != null && MC.player.tickCount < 40) {
                 if (++idle % 100 == 0) System.out.println("TOUR waiting on " + MC.screen);
-                if (idle == 200 && MC.player == null) {
-                    try {
-                        MC.createWorldOpenFlows().openWorld("tour", () -> System.out.println("TOUR world refused"));
-                    } catch (Throwable t) {
-                        t.printStackTrace();
-                    }
+                // The copied server world makes the client offer a backup first; take "load without one".
+                if (idle % 40 == 0 && MC.screen instanceof net.minecraft.client.gui.screens.BackupConfirmScreen c) {
+                    var buttons = c.children().stream().filter(b -> b instanceof net.minecraft.client.gui.components.Button)
+                        .map(b -> (net.minecraft.client.gui.components.Button) b).toList();
+                    buttons.forEach(b -> System.out.println("TOUR button " + b.getMessage().getString()));
+                    buttons.get(1).onPress(new net.minecraft.client.input.KeyEvent(257, 0, 0));
                 }
-                if (idle > 200 && idle % 60 == 0 && MC.screen instanceof net.minecraft.client.gui.screens.ConfirmScreen c)
-                    c.children().stream().filter(b -> b instanceof net.minecraft.client.gui.components.Button).findFirst()
-                        .ifPresent(b -> ((net.minecraft.client.gui.components.Button) b).onPress(new net.minecraft.client.input.KeyEvent(257, 0, 0)));
                 if (idle > 2400) finish();
                 return;
             }
