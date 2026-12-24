@@ -2,6 +2,7 @@ name: build
 on:
   push:
     branches: [main, v1]
+    paths-ignore: ["paper/**", ".github/workflows/paper.yml"]
   workflow_dispatch:
 permissions:
   contents: write

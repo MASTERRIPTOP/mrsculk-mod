@@ -1,0 +1,10 @@
+name: MrSculk
+version: 1.0.0
+main: mrsculk.paper.Main
+bootstrapper: mrsculk.paper.Boot
+api-version: '26.3'
+description: Стань порождением Древнего Города
+authors: [MASTERRIPTOP]
+permissions:
+  mrsculk.admin:
+    default: op

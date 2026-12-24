@@ -1,0 +1,69 @@
+name: paper
+on:
+  push:
+    branches: [main, v1]
+    paths: ["paper/**", ".github/workflows/paper.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+defaults:
+  run:
+    working-directory: paper
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '25'}
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.minecraft
+          key: paper-${{ hashFiles('paper/build.gradle') }}-3
+          restore-keys: paper-
+      - name: Build
+        run: |
+          chmod +x gradlew
+          ./gradlew build -PwithTest && mkdir -p server/plugins && cp build/libs/*.jar server/plugins/
+          ./gradlew clean build && ls -la build/libs
+      - name: Play it
+        run: |
+          curl -fsSL -A 'mrsculk-ci (github.com/MASTERRIPTOP/mrsculk-mod)' https://fill.papermc.io/v3/projects/paper/versions/26.3/builds/latest > b.json
+          url=$(python3 -c "import json;print(json.load(open('b.json'))['downloads']['server:default']['url'])"); echo "$url"
+          curl -fsSL -A 'mrsculk-ci' -o server/paper.jar "$url"
+          cd server; echo eula=true > eula.txt
+          printf 'online-mode=false\nlevel-type=minecraft\\:flat\nwhite-list=false\nenforce-whitelist=false\nspawn-protection=0\nenforce-secure-profile=false\nmax-players=5\nview-distance=8\npause-when-empty-seconds=0\nspawn-monsters=false\n' > server.properties
+          mkdir -p plugins/MrSculk; sed 's/^resource-pack-url:.*/resource-pack-url: ""/' ../src/main/resources/config.yml > plugins/MrSculk/config.yml
+          (java -Xmx2G -Dmrsculk.test=true -jar paper.jar --nogui > ../server.log 2>&1; echo STOPPED >> ../server.log) &
+          for i in $(seq 100); do grep -qE 'Done \(|STOPPED' ../server.log && break; sleep 3; done
+          tail -5 ../server.log; grep -q 'Done (' ../server.log || { tail -80 ../server.log; exit 1; }
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb xdotool imagemagick libgl1-mesa-dri libglx-mesa0 libegl1 mesa-vulkan-drivers libxkbcommon-x11-0 libxcursor1 libxi6 libxrandr2 libxinerama1 > /dev/null
+          pip install -q portablemc 2>&1 | tail -1; pip show portablemc | head -2
+          mkdir -p ~/.minecraft/resourcepacks && cp ../pack/mrsculk-pack-1.zip ~/.minecraft/resourcepacks/p.zip
+          printf 'renderDistance:6\nmaxFps:30\nonboardAccessibility:false\ntutorialStep:none\nskipMultiplayerWarning:true\npauseOnLostFocus:false\nlang:ru_ru\nguiScale:2\nsoundCategory_master:0.0\nresourcePacks:["vanilla","file/p.zip"]\nincompatibleResourcePacks:["file/p.zip"]\n' > ~/.minecraft/options.txt
+          export DISPLAY=:99; Xvfb :99 -screen 0 1280x720x24 > /dev/null 2>&1 & sleep 2; export DISPLAY=:99
+          (LIBGL_ALWAYS_SOFTWARE=1 portablemc --help | head -40; LIBGL_ALWAYS_SOFTWARE=1 timeout 1500 portablemc start --resolution 1280x720 --username MrSculk_M --join-server localhost --join-server-port 25565 26.3 ) > ../client.log 2>&1 &
+          mkdir -p ../shots
+          timeout 1300 tail -n +1 -F ../server.log 2>/dev/null | while read -r line; do
+            case "$line" in
+              *"SHOT "*) import -window root "../shots/${line##*SHOT }.png";;
+              *"KEY "*) xdotool key "${line##*KEY }";;
+              *"TOUR END"*|*STOPPED*) break;;
+            esac
+          done || true
+          import -window root ../shots/99_end.png || true
+          tail -60 ../client.log | cut -c1-300
+          grep -E 'TOUR|MrSculk|ERROR' ../server.log | head -150 | cut -c1-300
+          grep -q 'TOUR END' ../server.log && ! grep -q 'TOUR FAIL' ../server.log
+      - name: Publish results
+        if: always()
+        run: |
+          mkdir -p /tmp/out && cp build/libs/*.jar *.log /tmp/out/ || true
+          cp -r shots /tmp/out/ || true
+          cd /tmp/out && git init -q -b paper-output && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Results of ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" paper-output

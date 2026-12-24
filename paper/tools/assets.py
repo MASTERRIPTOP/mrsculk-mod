@@ -1,0 +1,113 @@
+import json,os,shutil,zipfile,hashlib,re,io,struct,gzip
+from PIL import Image
+G='/home/claude/mrsculk-mod/'; F=G+'src/main/resources/'; P=G+'paper/'; R=P+'src/main/resources/'
+K='/tmp/pack/'; shutil.rmtree(K,ignore_errors=True); D=R+'datapack/'; shutil.rmtree(D,ignore_errors=True)
+def J(p,o): os.makedirs(os.path.dirname(p),exist_ok=True); json.dump(o,open(p,'w'),ensure_ascii=False,indent=1)
+A=K+'assets/mrsculk/'
+J(K+'pack.mcmeta',{"pack":{"description":"MrSculk_M","min_format":75,"max_format":9999}})
+def tex(src,name): os.makedirs(A+'textures/item',exist_ok=True); shutil.copy(F+'assets/mrsculk/textures/'+src,A+f'textures/item/{name}.png')
+def item(n): J(A+f'items/{n}.json',{"model":{"type":"minecraft:model","model":f"mrsculk:item/{n}"}})
+for n in('warden_core','soul_blade','soul_scythe','soul_maul','boss_spawn_egg'):
+    tex(f'item/{n}.png',n); item(n); shutil.copytree if 0 else None
+    os.makedirs(A+'models/item',exist_ok=True); shutil.copy(F+f'assets/mrsculk/models/item/{n}.json',A+f'models/item/{n}.json')
+os.makedirs(A+'textures/block',exist_ok=True)
+for n in('infection_heart','implant_table_top','implant_table_side','implant_table_bottom'): shutil.copy(F+f'assets/mrsculk/textures/block/{n}.png',A+f'textures/block/{n}.png')
+for n in('implant_table','infection_heart'):
+    J(A+f'items/{n}.json',{"model":{"type":"minecraft:model","model":f"mrsculk:block/{n}"}})
+    os.makedirs(A+'models/block',exist_ok=True)
+J(A+'models/block/infection_heart.json',{"parent":"minecraft:block/cube_all","textures":{"all":"mrsculk:block/infection_heart"}})
+# a full cube here: it has to hide the lodestone beneath it
+J(A+'models/block/implant_table.json',{"parent":"minecraft:block/cube_bottom_top","textures":{"top":"mrsculk:block/implant_table_top","side":"mrsculk:block/implant_table_side","bottom":"mrsculk:block/implant_table_bottom"}})
+for a,b in(('entity/boss.png','boss'),('entity/boss_glow.png','boss_glow'),('entity/sculk_skin.png','sculk_skin'),('entity/sculk_skin_glow.png','sculk_skin_glow'),('entity/growth.png','growth'),('entity/growth_glow.png','growth_glow')): tex(a,b)
+def cube(x,y,z,w,h,d,u,v,t,grow=0,light=0):
+    "limb space (y down) to an element, faces taken from Minecraft's box unwrap on a 64x64 sheet"
+    q=lambda a,b,c,e:[round(k/4,4) for k in(a,b,c,e)]
+    s=lambda a,b,ww,hh:q(a+ww,b+hh,a,b)
+    o={"from":[round(8+k-grow,4) for k in(x,y,z)],"to":[round(8+k+grow,4) for k in(x+w,y+h,z+d)],"faces":{
+      "west":{"uv":s(u,v+d,d,h)},"north":{"uv":s(u+d,v+d,w,h)},"east":{"uv":s(u+d+w,v+d,d,h)},"south":{"uv":s(u+2*d+w,v+d,w,h)},
+      "down":{"uv":q(u+d,v,u+d+w,v+d)},"up":{"uv":q(u+d+w,v,u+d+2*w,v+d)}}}
+    for f in o["faces"].values(): f["texture"]="#"+t
+    if light: o["light_emission"]=15; o["shade"]=False
+    return o
+def model(n,tx,els):
+    item(n); J(A+f'models/item/{n}.json',{"textures":{**{k:"mrsculk:item/"+v for k,v in tx.items()},"particle":"mrsculk:item/growth"},"elements":els})
+T={"b":"boss","g":"boss_glow","s":"sculk_skin"}
+def limb(n,box,uv,over):
+    x,y,z,w,h,d=box
+    model(n,T,[cube(x,y,z,w,h,d,*uv,"b"),cube(x,y,z,w,h,d,*over,"b",.25),cube(x,y,z,w,h,d,*uv,"s",.32),cube(x,y,z,w,h,d,*uv,"g",.36,1)])
+limb('boss_head',(-4,-8,-4,8,8,8),(0,0),(32,0)); limb('boss_body',(-4,0,-2,8,12,4),(16,16),(16,32))
+limb('boss_arm_r',(-3,-2,-2,4,12,4),(40,16),(40,32)); limb('boss_arm_l',(-1,-2,-2,4,12,4),(32,48),(48,48))
+limb('boss_leg_r',(-2,0,-2,4,12,4),(0,16),(0,32)); limb('boss_leg_l',(-2,0,-2,4,12,4),(16,48),(0,48))
+W={"b":"growth","g":"growth_glow"}
+def both(*a): return [cube(*a,"b"),cube(*a,"g",.03,1)]
+model('core',W,[cube(-1.5,-1.5,-1.5,3,3,3,0,0,"b",0,1)])
+model('ribs',W,[cube(-3.5,1.5,-2.9,7,1,1,32,0,"b"),cube(-3.5,7.5,-2.9,7,1,1,32,0,"b"),cube(-4,2.5,-2.8,1,5,1,32,2,"b"),cube(3,2.5,-2.8,1,5,1,32,2,"b")])
+def plane(x,y,z,w,h,u,v,t,flip=False,light=0):
+    uv=[(u+w)/4,(v+h)/4,u/4,v/4]
+    if flip: uv=[uv[2],uv[1],uv[0],uv[3]]
+    back=[uv[2],uv[1],uv[0],uv[3]]
+    o={"from":[8+x,8+y,8+z],"to":[8+x+w,8+y+h,8+z],"faces":{"north":{"uv":uv,"texture":"#"+t},"south":{"uv":back,"texture":"#"+t}}}
+    if light:o["light_emission"]=15;o["shade"]=False
+    return o
+model('ear_l',W,[plane(0,-10,0,8,11,0,32,"b"),plane(0,-10,-.02,8,11,0,32,"g",0,1),plane(0,-10,.02,8,11,0,32,"g",0,1)])
+model('ear_r',W,[plane(-8,-10,0,8,11,0,32,"b",1),plane(-8,-10,-.02,8,11,0,32,"g",1,1),plane(-8,-10,.02,8,11,0,32,"g",1,1)])
+def seg(ear):
+    e=both(-1,-1,0,2,2,5.3,0,8)
+    if ear: e+=[plane(-3,-3.4,2,6,3,20,8,"b"),plane(-3,-3.4,1.98,6,3,20,8,"g",0,1),plane(-3,-3.4,2.02,6,3,20,8,"g",0,1)]
+    return e
+model('seg',W,seg(0)); model('seg_ear',W,seg(1))
+model('echo_mark',W,[cube(-3,-7.5,-3,6,15,6,0,8,"b",0,1)])
+# worn flesh: the top half of a skin sheet is exactly the classic armour sheet
+sk=Image.open(F+'assets/mrsculk/textures/entity/sculk_skin.png').crop((0,0,64,32))
+for l in('humanoid','humanoid_leggings'):
+    os.makedirs(A+f'textures/entity/equipment/{l}',exist_ok=True); sk.save(A+f'textures/entity/equipment/{l}/sculk.png')
+J(A+'equipment/sculk.json',{"layers":{l:[{"texture":"mrsculk:sculk"}] for l in('humanoid','humanoid_leggings')}})
+def zipd(src,out):
+    os.makedirs(os.path.dirname(out),exist_ok=True)
+    with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
+        for r,_,fs in sorted(os.walk(src)):
+            for f in sorted(fs):
+                p=os.path.join(r,f); i=zipfile.ZipInfo(os.path.relpath(p,src),(2026,1,1,0,0,0)); i.compress_type=zipfile.ZIP_DEFLATED; z.writestr(i,open(p,'rb').read())
+zipd(K,P+'pack/mrsculk-pack-1.zip'); open(R+'pack.sha1','w').write(hashlib.sha1(open(P+'pack/mrsculk-pack-1.zip','rb').read()).hexdigest())
+# datapack
+J(D+'pack.mcmeta',{"pack":{"description":"MrSculk_M","min_format":94,"max_format":9999}})
+def comp(id,name,rar):
+    return {"type":"minecraft:item","name":"minecraft:echo_shard","functions":[{"function":"minecraft:set_components","components":{"minecraft:custom_data":{"PublicBukkitValues":{"mrsculk:id":id}},"minecraft:item_model":"mrsculk:"+id,"minecraft:item_name":name,"minecraft:rarity":rar,"minecraft:max_stack_size":1}}]}
+def fix(o):
+    if isinstance(o,list): return [fix(x) for x in o]
+    if isinstance(o,dict):
+        if o.get("name")=="mrsculk:warden_core": return {**comp("warden_core","Ядро Вардена","epic"),"weight":o.get("weight",1)}
+        return {k:fix(v) for k,v in o.items()}
+    return o
+LT='data/mrsculk/loot_table/chests/'
+for n in('lab_journals','lab_core','hunt_supplies'): J(D+LT+n+'.json',fix(json.load(open(F+LT+n+'.json'))))
+books=[p["entries"][0] for p in json.load(open(F+LT+'lab_journals.json'))["pools"][:4]]
+J(D+LT+'one_book.json',{"type":"minecraft:chest","pools":[{"rolls":1,"entries":books}]})
+for n in('worldgen/structure/lab.json','worldgen/structure_set/lab.json','worldgen/template_pool/lab.json'):
+    os.makedirs(os.path.dirname(D+'data/mrsculk/'+n),exist_ok=True); shutil.copy(F+'data/mrsculk/'+n,D+'data/mrsculk/'+n)
+# lab: same rooms, with the two modded blocks as vanilla blocks under displays
+src=open('/tmp/assets.py').read(); a=src.index('# lab NBT'); b=src.index('# preview sheet'); lab=src[a:b]
+lab=lab.replace("'mrsculk:implant_table'","'lodestone'").replace("'mrsculk:infection_heart'","'sculk_catalyst',{\"bloom\":\"false\"}").replace('"entities":[]','"entities":ENT')
+lab=lab.replace("D+'structure","OUT+'structure")
+lab=lab.replace("t,p=payload({\"DataVersion","""class Dbl(float): pass
+class Flt(float): pass
+_p=payload
+def payload(v):
+  if isinstance(v,Dbl): return 6,struct.pack('>d',v)
+  if isinstance(v,Flt): return 5,struct.pack('>f',v)
+  if isinstance(v,dict):
+    o=b''
+    for k,x in v.items(): t,q=payload(x); o+=bytes([t])+nstr(k)+q
+    return 10,o+b'\\0'
+  if isinstance(v,list) and v:
+    ps=[payload(x) for x in v]; return 9,bytes([ps[0][0]])+struct.pack('>i',len(v))+b''.join(q for _,q in ps)
+  return _p(v)
+def ent(id,x,y,z):
+  c=[Dbl(x+.5),Dbl(y+.5),Dbl(z+.5)]; s=Flt(1.004); o=Flt(0); i=Flt(1)
+  return {"pos":c,"blockPos":[x,y,z],"nbt":{"id":"minecraft:item_display","Tags":["mrsculk_block_"+id],"item":{"id":"minecraft:echo_shard","count":1,"components":{"minecraft:item_model":"mrsculk:"+id}},"transformation":{"translation":[o,o,o],"left_rotation":[o,o,o,i],"scale":[s,s,s],"right_rotation":[o,o,o,i]},"brightness":{"sky":9,"block":9}}}
+ENT=[ent('implant_table',8,1,7),ent('infection_heart',14,1,7)]
+t,p=payload({"DataVersion""",1)
+import random
+OUT=D+'data/mrsculk/'
+exec(lab)
+print(os.path.getsize(P+'pack/mrsculk-pack-1.zip'),open(R+'pack.sha1').read())

@@ -1,0 +1,22 @@
+# Ники, которым доступна форма. Пусто = всем. Пример: [MrSculk_M]
+allowed-players: []
+# Возрождаться, пока цело Ядро
+immortal: true
+core-health: 60
+# Предел привыкания к одному виду урона (0..0.95)
+max-adaptation: 0.75
+ability-damage: 1.0
+max-souls: 100
+max-allies: 12
+# Заражение блоков и радиус Сердца заражения
+world-infection: true
+heart-radius: 16
+block-totems: true
+villagers-fear: true
+golems-hostile: true
+hunt-minutes: 15
+hunt-lobby-seconds: 30
+# Ресурспак: без него щупальца и босс выглядят как обычные предметы.
+# Если файл лежит у тебя на другом хостинге, поменяй ссылку. Пустая ссылка = не отправлять.
+resource-pack-url: "https://raw.githubusercontent.com/MASTERRIPTOP/mrsculk-mod/v1/paper/pack/mrsculk-pack-1.zip"
+resource-pack-required: false
