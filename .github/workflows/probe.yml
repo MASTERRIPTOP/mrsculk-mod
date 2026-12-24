@@ -24,10 +24,8 @@ jobs:
       - name: Classpath
         run: |
           cd mdk
-          cat > /tmp/cp.gradle <<'G'
-          allprojects { afterEvaluate { tasks.register('dumpCp') { doLast { sourceSets.main.compileClasspath.files.each { println 'CP ' + it } } } } }
-          G
-          ./gradlew -q -I /tmp/cp.gradle dumpCp | tee /tmp/cp.txt
+          printf "\ndef cpf = sourceSets.main.compileClasspath\ntasks.register('dumpCp') { doLast { cpf.files.each { println 'CP ' + it } } }\n" >> build.gradle
+          ./gradlew -q --no-configuration-cache dumpCp | tee /tmp/cp.txt
       - name: Signatures
         run: |
           CP=$(grep '^CP ' /tmp/cp.txt | cut -c4- | paste -sd:)
