@@ -16,6 +16,7 @@ import net.minecraft.resources.Identifier;
 final class SculkLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     private static final Identifier SKIN = MrSculk.id("textures/entity/sculk_skin.png");
     private static final Identifier SKIN_GLOW = MrSculk.id("textures/entity/sculk_skin_glow.png");
+    private static final Identifier BOSS_SKIN = MrSculk.id("textures/entity/boss_overlay.png");
     private static final Identifier BOSS_GLOW = MrSculk.id("textures/entity/boss_glow.png");
     private static final Identifier GROWTH = MrSculk.id("textures/entity/growth.png");
     private static final Identifier GROWTH_GLOW = MrSculk.id("textures/entity/growth_glow.png");
@@ -33,7 +34,7 @@ final class SculkLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     public void submit(PoseStack pose, SubmitNodeCollector out, int light, AvatarRenderState s, float yRot, float xRot) {
         if (s.isInvisible || s.isSpectator || ClientState.get(s.id) == null) return;
         int overlay = LivingEntityRenderer.getOverlayCoords(s, 0);
-        out.submitModel(skin, s, pose, RenderTypes.entityCutoutNoCull(SKIN), light, overlay, s.outlineColor, null);
+        out.submitModel(skin, s, pose, RenderTypes.entityCutoutNoCull(s instanceof SculkModels.BossState ? BOSS_SKIN : SKIN), light, overlay, s.outlineColor, null);
         out.submitModel(growth, s, pose, RenderTypes.entityCutoutNoCull(GROWTH), light, overlay, s.outlineColor, null);
         out.submitModel(skin, s, pose, RenderTypes.eyes(s instanceof SculkModels.BossState ? BOSS_GLOW : SKIN_GLOW), light, overlay, 0, null);
         out.submitModel(growth, s, pose, RenderTypes.eyes(GROWTH_GLOW), light, overlay, 0, null);
