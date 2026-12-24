@@ -133,7 +133,7 @@ final class Events {
     }
 
     private static void commands(RegisterCommandsEvent e) {
-        var op = Commands.hasPermission(Commands.LEVEL_GAMEMASTERS);
+        java.util.function.Predicate<CommandSourceStack> op = Commands.hasPermission(Commands.LEVEL_GAMEMASTERS);
         e.getDispatcher().register(Commands.literal("mrsculk")
             .then(Commands.literal("join").executes(c -> {
                 Hunt.join(c.getSource().getPlayerOrException());
