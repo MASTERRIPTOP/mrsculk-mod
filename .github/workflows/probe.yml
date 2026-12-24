@@ -28,3 +28,12 @@ jobs:
           allprojects { afterEvaluate { tasks.register('dumpCp') { doLast { sourceSets.main.compileClasspath.files.each { println 'CP ' + it } } } } }
           G
           ./gradlew -q -I /tmp/cp.gradle dumpCp | tee /tmp/cp.txt
+      - name: Signatures
+        run: |
+          CP=$(grep '^CP ' /tmp/cp.txt | cut -c4- | paste -sd:)
+          J=$(grep '^CP ' /tmp/cp.txt | cut -c4- | grep -i 'forge-1.21.11' | head -1); echo "JAR $J"
+          while read c; do echo "@@@ $c"; javap -protected -cp "$CP" "$c" 2>&1 | grep -v '^Compiled' || true; done < repo/probe.txt
+          echo "@@@ LISTING"
+          unzip -l "$J" | awk '{print $4}' | grep -E '^net/minecraftforge/(client/)?event/.*class$|^net/minecraft/client/(renderer/(rendertype|entity/(layers|state)|state)|gui/(contextualbar|components/toasts)).*class$|gametest/framework.*class$' || true
+          echo "@@@ DATA"
+          for f in data/minecraft/worldgen/structure/ancient_city.json data/minecraft/worldgen/structure/trail_ruins.json data/minecraft/worldgen/structure_set/ancient_cities.json data/minecraft/worldgen/template_pool/trail_ruins/tower.json data/minecraft/loot_table/chests/ancient_city.json data/minecraft/recipe/recovery_compass.json assets/minecraft/items/diamond_sword.json assets/minecraft/items/iron_ingot.json; do for g in $(find ~/.gradle mdk/.gradle -name '*.jar' -size +5M); do unzip -p $g $f 2>/dev/null > /tmp/x && [ -s /tmp/x ] && { echo "== $f"; cat /tmp/x; echo; break; }; done; done
