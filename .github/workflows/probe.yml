@@ -1,0 +1,30 @@
+name: probe
+on: {push: {branches: [probe]}}
+permissions: {contents: read}
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          pip install -q mcstatus dnspython
+          python3 - <<'P'
+          import json, dns.resolver
+          from mcstatus import JavaServer
+          host = "heavensgate.myserver.best"
+          try:
+              for r in dns.resolver.resolve("_minecraft._tcp." + host, "SRV"): print("SRV", r.target, r.port)
+          except Exception as x: print("no SRV:", type(x).__name__)
+          try:
+              s = JavaServer.lookup(host, timeout=8).status()
+              raw = s.raw
+              raw.pop("favicon", None)
+              print("VERSION", raw.get("version"))
+              print("PLAYERS", raw.get("players", {}).get("online"), "/", raw.get("players", {}).get("max"))
+              print("MOTD", json.dumps(raw.get("description"), ensure_ascii=False)[:300])
+              fd = raw.get("forgeData") or raw.get("modinfo")
+              print("FORGE", json.dumps(fd, ensure_ascii=False)[:6000] if fd else None)
+              print("KEYS", list(raw.keys()))
+          except Exception as x:
+              print("STATUS FAILED", type(x).__name__, x)
+          P
