@@ -27,7 +27,8 @@ public final class Tour {
     private static final Minecraft MC = Minecraft.getInstance();
     private static int wait, idle;
     private static float before;
-    private static Mob mob, ally, eye;
+    private static Mob mob, ally;
+    private static java.util.List<net.minecraft.world.phys.Vec3> ends;
 
     public static void start() {
         script();
@@ -155,22 +156,21 @@ public final class Tour {
             check("tentacles hurt", mob.getHealth() < before, before + " -> " + mob.getHealth());
         });
         shot("03_strike");
+        // Lash at four marked points spread around the player: every tip must touch its lamp.
         server(4, p -> {
-            mob.setPos(p.getX(), p.getY(), p.getZ() + 8);
-            mob.setHealth(20);
-            eye = spawn(p, EntityType.BAT, 4, false);
-            eye.setInvisible(true);
-            eye.setPos(p.getX() - 7, p.getY() + 1.2, p.getZ() + 4);
-            eye.setYRot(-90);
-            eye.setYHeadRot(-90);
-            eye.setXRot(5);
+            face(p, 0, 0);
+            ends = new java.util.ArrayList<>();
+            int[][] at = {{5, 3, 3}, {-5, 3, 3}, {6, 0, 1}, {-6, 0, 1}};
+            for (int[] o : at) {
+                BlockPos b = p.blockPosition().offset(o[0], o[1], o[2]);
+                p.level().setBlockAndUpdate(b, Blocks.SEA_LANTERN.defaultBlockState());
+                ends.add(b.getCenter());
+            }
         });
-        cam(CameraType.FIRST_PERSON);
-        STEPS.add(new Step(10, () -> MC.setCameraEntity(MC.level.getEntity(eye.getId()))));
-        server(3, p -> Abilities.use(p, Abilities.TENTACLE));
-        shot("03b_strike_side");
-        STEPS.add(new Step(2, () -> { MC.setCameraEntity(MC.player); }));
-        server(12, p -> eye.discard());
+        server(10, p -> { });
+        server(3, p -> Net.strike(p, ends));
+        shot("03b_strike_marks");
+        server(10, p -> ends.forEach(v -> p.level().removeBlock(BlockPos.containing(v), false)));
         cam(CameraType.THIRD_PERSON_BACK);
         server(20, p -> {
             before = Form.souls(p);

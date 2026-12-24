@@ -91,8 +91,8 @@ final class SculkModels {
                 float y = side * (0.75f + Mth.cos(t * 0.06f + ph) * 0.12f - walk * 0.25f);
                 if (aim > 0) {
                     // Slide the roots out past the shoulders, so a lash runs beside the body and not through it.
-                    base.x = Mth.lerp(aim, base.x, side * (up > 0 ? 6.5f : 5f));
-                    base.y = Mth.lerp(aim, base.y, up > 0 ? 0.5f : 9f);
+                    base.x = Mth.lerp(aim, base.x, side * (up > 0 ? 6.5f : 9.5f));
+                    base.y = Mth.lerp(aim, base.y, up > 0 ? -1.5f : 8f);
                     Vec3 d = local(s, v.strike.get(a % v.strike.size())).subtract(base.x, base.y, base.z);
                     double len = Math.max(0.01, d.length());
                     base.xRot = Mth.lerp(aim, x, (float) Math.asin(Mth.clamp(-d.y / len, -1, 1)));
