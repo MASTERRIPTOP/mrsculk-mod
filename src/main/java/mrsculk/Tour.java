@@ -28,6 +28,9 @@ public final class Tour {
     private static int wait, idle;
     private static float before;
     private static Mob mob, ally;
+    private static Boss boss;
+    private static ServerPlayer hunter;
+    private static net.minecraft.world.phys.Vec3 home;
     private static java.util.List<net.minecraft.world.phys.Vec3> ends;
 
     public static void start() {
@@ -305,7 +308,195 @@ public final class Tour {
         server(10, p -> { Form.become(p); p.kill(p.level()); });
         STEPS.add(new Step(60, () -> MC.player.respawn()));
         server(10, p -> check("/kill keeps the form", Form.active(p) && p.getMaxHealth() == 40, p.getMaxHealth()));
+        cam(CameraType.THIRD_PERSON_BACK);
+        STEPS.add(new Step(10, () -> { MC.options.guiScale().set(4); MC.resizeDisplay(); }));
+        shot("16_hud_scale4");
+        STEPS.add(new Step(5, () -> { MC.options.guiScale().set(2); MC.resizeDisplay(); }));
+        server(5, p -> {
+            cmd(p, "kill @e[type=!player]");
+            face(p, 0, 5);
+            p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(net.minecraft.world.item.Items.TOTEM_OF_UNDYING));
+            mob = spawn(p, EntityType.HUSK, 3, false);
+            p.invulnerableTime = 0;
+            p.hurtServer(p.level(), p.damageSources().mobAttack(mob), 10000);
+            check("totem refused", p.getOffhandItem().is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING) && Form.live(p).emerge > 0, p.getOffhandItem());
+            Form.live(p).emerge = 0;
+            Form.data(p).putInt("exposed", 0);
+            p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+            mob.discard();
+            mob = spawn(p, EntityType.VILLAGER, 5, true);
+            ally = spawn(p, EntityType.IRON_GOLEM, 12, true);
+            before = mob.distanceTo(p);
+        });
+        server(70, p -> { });
+        shot("17_fear");
+        server(5, p -> {
+            check("villager flees", mob.distanceTo(p) > before + 1.5, before + " -> " + mob.distanceTo(p));
+            check("golem attacks", ally.getTarget() == p, ally.getTarget());
+            cmd(p, "kill @e[type=!player]");
+            p.setHealth(p.getMaxHealth());
+        });
+        server(5, p -> {
+            Form.addSouls(p, 90);
+            for (int i = 0; i < 5; i++) {
+                Mob m = spawn(p, EntityType.HUSK, 5, false);
+                m.setPos(p.getX() + Math.cos(i * 1.26) * 6, p.getY(), p.getZ() + Math.sin(i * 1.26) * 6);
+                mob = m;
+            }
+            Abilities.use(p, Abilities.STORM);
+        });
+        server(16, p -> { });
+        shot("18_storm");
+        server(30, p -> { });
+        server(5, p -> { check("storm hurts all round", mob.getHealth() < 20, mob.getHealth()); cmd(p, "kill @e[type=!player]"); Form.leave(p); });
+
+        // ---- the boss
+        server(10, p -> {
+            p.setInvulnerable(true);
+            face(p, 0, -8);
+            boss = Boss.spawn(p.level(), p.position().add(0, 0, 11));
+            boss.setNoAi(true);
+            boss.setYRot(180);
+            boss.setYBodyRot(180);
+            boss.setYHeadRot(180);
+        });
+        cam(CameraType.FIRST_PERSON);
+        server(26, p -> { });
+        shot("20_boss_rise");
+        server(34, p -> check("boss climbs out", boss.emerging() == 0 && boss.getHealth() == 600, boss.getHealth()));
+        shot("21_boss_roar");
+        server(50, p -> back(p));
+        shot("22_boss_idle");
+        server(9, p -> { back(p); boss.force(0); });
+        shot("23_boss_slam_up");
+        server(1, p -> { });
+        shot("24_boss_slam_down");
+        server(24, p -> { back(p); boss.force(2); });
+        shot("25_boss_sonic");
+        server(50, p -> { });
+        server(12, p -> { back(p); boss.force(6); });
+        shot("26_boss_storm");
+        server(80, p -> { });
+        server(3, p -> { back(p); Net.anim(boss, Net.SWIPE); });
+        shot("27_boss_swipe");
+        server(5, p -> {
+            boss.hurtServer(p.level(), p.damageSources().playerAttack(p), 10000);
+            check("first life lost", boss.isAlive() && boss.phase() == 1 && boss.getHealth() == 400, boss.phase() + " " + boss.getHealth());
+            boss.invulnerableTime = 0;
+            check("safe while underground", !boss.hurtServer(p.level(), p.damageSources().playerAttack(p), 50), boss.getHealth());
+            boss.force(-1);
+            boss.hurtServer(p.level(), p.damageSources().playerAttack(p), 10000);
+            check("second life lost", boss.isAlive() && boss.phase() == 2 && boss.getHealth() == 200, boss.phase() + " " + boss.getHealth());
+            boss.force(-1);
+            boss.invulnerableTime = 0;
+            boss.setPos(p.getX(), p.getY(), p.getZ() + 10);
+        });
+        server(20, p -> {
+            boss.invulnerableTime = 0;
+            boss.hurtServer(p.level(), p.damageSources().playerAttack(p), 10000);
+            check("boss dies at last", boss.isDeadOrDying(), boss.getHealth());
+        });
+        server(14, p -> { });
+        shot("28_boss_kneel");
+        server(60, p -> { });
+        server(20, p -> {
+            check("boss gone, Core dropped", boss.isRemoved() && !p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                p.getBoundingBox().inflate(40), i -> i.getItem().is(MrSculk.CORE.get())).isEmpty(), boss.isRemoved());
+            boss = Boss.spawn(p.level(), p.position().add(0, 0, 14));
+            boss.force(-1);
+            p.setInvulnerable(false);
+            p.setHealth(20);
+            before = 20;
+        });
+        // Left to himself he must find, reach and hurt the player.
+        server(160, p -> java.util.Arrays.fill(new int[1], 0));
+        shot("29_boss_hunting");
+        server(5, p -> {
+            check("boss fights on its own", p.getHealth() < 20 || !p.isAlive() || boss.distanceTo(p) < 8, p.getHealth() + " at " + boss.distanceTo(p));
+            boss.discard();
+            cmd(p, "kill @e[type=!player]");
+        });
+        STEPS.add(new Step(60, () -> { if (MC.player.isDeadOrDying()) MC.player.respawn(); }));
+
+        // ---- hunt against the boss
+        server(5, p -> {
+            p.setHealth(20);
+            home = p.position();
+            check("lobby opens", Hunt.open(p.level().getServer(), null, 1), true);
+            Hunt.join(p);
+        });
+        server(130, p -> { });
+        server(5, p -> {
+            check("hunter is in the arena", p.level().dimension() == Arena.DIM && Hunt.playing(p), p.level().dimension() + " " + p.position());
+            p.setInvulnerable(true);
+        });
+        shot("30_arena_start");
+        server(5, p -> { p.setGameMode(GameType.SPECTATOR); p.teleportTo(p.level(), 38, 104, 38, java.util.Set.of(), 135, 42, true); });
+        server(60, p -> { });
+        shot("31_arena_above");
+        server(5, p -> p.teleportTo(p.level(), 22, 72, 4, java.util.Set.of(), 60, 5, true));
+        server(40, p -> { });
+        shot("32_arena_street");
+        server(5, p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            var l = p.level().getEntitiesOfClass(Boss.class, new net.minecraft.world.phys.AABB(-64, 50, -64, 64, 110, 64));
+            check("boss waits in the arena", l.size() == 1, l);
+            boss = l.getFirst();
+            boss.kill(p.level());
+        });
+        server(170, p -> { });
+        server(20, p -> {
+            check("everyone returns home", p.level().dimension() == net.minecraft.world.level.Level.OVERWORLD && p.position().distanceTo(home) < 1.5, p.position());
+            p.setInvulnerable(false);
+        });
+
+        // ---- hunt with a player as the monster, and a stand-in hunter
+        server(5, p -> {
+            hunter = mock(p);
+            Hunt.open(p.level().getServer(), p, 1);
+            Hunt.join(hunter);
+        });
+        server(130, p -> { });
+        server(5, p -> {
+            check("prey becomes the monster", Hunt.isMonster(p) && Form.active(p) && p.level().dimension() == Arena.DIM, p.position());
+            check("hunter arrives", hunter.level().dimension() == Arena.DIM, hunter.position());
+            hunter.invulnerableTime = 0;
+            hunter.hurtServer(hunter.level(), hunter.damageSources().playerAttack(p), 1000);
+            check("hunter does not really die", hunter.isAlive(), hunter.getHealth());
+        });
+        server(20, p -> { });
+        server(20, p -> check("monster wins, form undone, home", p.level().dimension() == net.minecraft.world.level.Level.OVERWORLD && !Form.active(p)
+            && hunter.level().dimension() == net.minecraft.world.level.Level.OVERWORLD, Form.active(p) + " " + p.position()));
+        server(5, p -> { Hunt.open(p.level().getServer(), p, 1); Hunt.join(hunter); });
+        server(130, p -> { });
+        server(20, p -> {
+            Form.data(p).putInt("exposed", 200);
+            p.invulnerableTime = 0;
+            p.hurtServer(p.level(), p.damageSources().playerAttack(hunter), 5000);
+        });
+        server(20, p -> check("hunters win by the Core, prey survives", p.isAlive() && !Form.active(p)
+            && p.level().dimension() == net.minecraft.world.level.Level.OVERWORLD, p.getHealth() + " " + p.level().dimension()));
         STEPS.add(new Step(40, Tour::finish));
+    }
+
+    private static void back(ServerPlayer p) {
+        p.teleportTo(p.level(), boss.getX(), boss.getY(), boss.getZ() - 10, java.util.Set.of(), 0, -8, true);
+        boss.setYRot(180);
+        boss.setYBodyRot(180);
+        boss.setYHeadRot(180);
+    }
+
+    /** A second, connectionless player, made the way vanilla's own game tests do it. */
+    private static ServerPlayer mock(ServerPlayer p) {
+        var server = p.level().getServer();
+        var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(
+            new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "Hunter"), false);
+        ServerPlayer m = new ServerPlayer(server, p.level(), cookie.gameProfile(), cookie.clientInformation());
+        var c = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        new io.netty.channel.embedded.EmbeddedChannel(c);
+        server.getPlayerList().placeNewPlayer(c, m, cookie);
+        m.setGameMode(GameType.SURVIVAL);
+        return m;
     }
 
     private Tour() {}

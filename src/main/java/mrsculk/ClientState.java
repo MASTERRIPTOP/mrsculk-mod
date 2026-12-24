@@ -14,6 +14,13 @@ public final class ClientState {
         public long at;
         public List<Vec3> strike = List.of();
         public long strikeAt;
+        public int anim;
+        public long animAt;
+
+        /** Seconds since the current animation began. */
+        public float animTime() {
+            return (System.currentTimeMillis() - animAt) / 1000f;
+        }
 
         /** Ticks left on a server timer, counted down locally between updates. */
         public float left(int ticks) {
@@ -44,6 +51,17 @@ public final class ClientState {
         if (v == null) return;
         v.strike = s.ends();
         v.strikeAt = System.currentTimeMillis();
+    }
+
+    static void accept(Net.Anim a) {
+        View v = VIEWS.get(a.entity());
+        if (v == null) return;
+        v.anim = a.anim();
+        v.animAt = System.currentTimeMillis();
+    }
+
+    public static void forget(int entity) {
+        VIEWS.remove(entity);
     }
 
     public static View get(int entity) {

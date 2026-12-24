@@ -2,6 +2,7 @@ package mrsculk.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import mrsculk.Abilities;
+import mrsculk.Boss;
 import mrsculk.ClientState;
 import mrsculk.Form;
 import mrsculk.MrSculk;
@@ -19,13 +20,16 @@ import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.RenderLivingEvent;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import net.minecraftforge.eventbus.api.bus.BusGroup;
 
 public final class ClientInit {
     static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(MrSculk.id("main"));
     static final KeyMapping[] KEYS = new KeyMapping[Abilities.COUNT];
+    static final KeyMapping PANEL = new KeyMapping("key.mrsculk.panel", InputConstants.KEY_K, CATEGORY);
     static final ModelLayerLocation SKIN = new ModelLayerLocation(MrSculk.id("sculk"), "skin");
     static final ModelLayerLocation SKIN_SLIM = new ModelLayerLocation(MrSculk.id("sculk"), "skin_slim");
+    static final ModelLayerLocation BOSS = new ModelLayerLocation(MrSculk.id("boss"), "main");
     static final ModelLayerLocation GROWTH = new ModelLayerLocation(MrSculk.id("sculk"), "growth");
 
     static {
@@ -36,17 +40,24 @@ public final class ClientInit {
         defaults[Abilities.MASS] = InputConstants.KEY_H;
         defaults[Abilities.WEAPON] = InputConstants.KEY_V;
         defaults[Abilities.INFECT] = InputConstants.KEY_N;
+        defaults[Abilities.STORM] = InputConstants.KEY_J;
         for (int i = 0; i < KEYS.length; i++) KEYS[i] = new KeyMapping("key.mrsculk." + i, defaults[i], CATEGORY);
     }
 
     public static void init(BusGroup bus) {
         RegisterKeyMappingsEvent.BUS.addListener(e -> {
             for (KeyMapping k : KEYS) e.register(k);
+            e.register(PANEL);
         });
         EntityRenderersEvent.RegisterLayerDefinitions.BUS.addListener(e -> {
             e.registerLayerDefinition(SKIN, () -> SculkModels.skin(false));
             e.registerLayerDefinition(SKIN_SLIM, () -> SculkModels.skin(true));
+            e.registerLayerDefinition(BOSS, SculkModels.BossBody::layer);
             e.registerLayerDefinition(GROWTH, SculkModels.Growth::layer);
+        });
+        EntityRenderersEvent.RegisterRenderers.BUS.addListener(e -> e.registerEntityRenderer(MrSculk.BOSS.get(), BossRenderer::new));
+        EntityLeaveLevelEvent.BUS.addListener(e -> {
+            if (e.getLevel().isClientSide() && e.getEntity() instanceof Boss) ClientState.forget(e.getEntity().getId());
         });
         EntityRenderersEvent.AddLayers.BUS.addListener(ClientInit::layers);
         AddGuiOverlayLayersEvent.BUS.addListener(e -> e.getLayeredDraw().add(MrSculk.id("hud"), (g, d) -> Hud.draw(g)));
@@ -89,6 +100,7 @@ public final class ClientInit {
 
     private static void keys() {
         Minecraft mc = Minecraft.getInstance();
+        while (PANEL.consumeClick()) Hud.mode = (Hud.mode + 1) % 3;
         for (int i = 0; i < KEYS.length; i++)
             while (KEYS[i].consumeClick())
                 if (mc.player != null && ClientState.get(mc.player.getId()) != null) Net.use(i);

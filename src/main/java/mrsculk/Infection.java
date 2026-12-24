@@ -12,6 +12,9 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -98,6 +101,16 @@ public final class Infection {
         if (t == null || t == mob || t == owner || !t.isAlive() || t.level() != mob.level()) return null;
         if (isAllyOf(t, owner) || mob.distanceToSqr(t) > 28 * 28) return null;
         return t instanceof Player p && (p.isCreative() || p.isSpectator()) ? null : t;
+    }
+
+    /** Villagers run, iron golems come for the monster. */
+    static void scare(ServerLevel level, LivingEntity monster) {
+        if (Cfg.VILLAGERS_FEAR.get())
+            for (Villager v : level.getEntitiesOfClass(Villager.class, monster.getBoundingBox().inflate(14), v -> !isInfected(v) && v.hasLineOfSight(monster)))
+                v.getBrain().setMemoryWithExpiry(MemoryModuleType.NEAREST_HOSTILE, monster, 60);
+        if (Cfg.GOLEMS_HOSTILE.get() && !(monster instanceof Player p && (p.isCreative() || p.isSpectator())))
+            for (IronGolem g : level.getEntitiesOfClass(IronGolem.class, monster.getBoundingBox().inflate(24), g -> !isInfected(g) && g.getTarget() == null && g.hasLineOfSight(monster)))
+                g.setTarget(monster);
     }
 
     private Infection() {}

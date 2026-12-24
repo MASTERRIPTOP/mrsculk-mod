@@ -7,7 +7,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -28,6 +33,18 @@ final class InfectionHeartBlock extends Block {
     @Override
     protected void onPlace(BlockState s, Level level, BlockPos pos, BlockState old, boolean moved) {
         level.scheduleTick(pos, this, BEAT);
+    }
+
+    /** The ritual: feed the Heart a Core and he comes. */
+    @Override
+    protected InteractionResult useItemOn(ItemStack stack, BlockState s, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (!stack.is(MrSculk.CORE.get())) return super.useItemOn(stack, s, level, pos, player, hand, hit);
+        if (level instanceof ServerLevel sl) {
+            if (!player.getAbilities().instabuild) stack.shrink(1);
+            level.removeBlock(pos, false);
+            Boss.spawn(sl, pos.getBottomCenter());
+        }
+        return InteractionResult.SUCCESS;
     }
 
     // Structure-placed hearts skip onPlace, so a random tick restarts the beat.

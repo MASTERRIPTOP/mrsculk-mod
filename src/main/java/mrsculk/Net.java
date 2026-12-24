@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.ChannelBuilder;
 import net.minecraftforge.network.NetworkDirection;
@@ -59,7 +60,20 @@ public final class Net {
         }
     }
 
-    private static final SimpleChannel CHANNEL = ChannelBuilder.named(MrSculk.id("main")).networkProtocolVersion(1).simpleChannel();
+    public static final int NONE = 0, ROAR = 1, SLAM = 2, SONIC = 3, SWIPE = 4, STORM = 5, LEAP = 6, LAND = 7, DEATH = 8;
+
+    public record Anim(int entity, int anim) {
+        void write(RegistryFriendlyByteBuf b) {
+            b.writeVarInt(entity);
+            b.writeByte(anim);
+        }
+
+        static Anim read(RegistryFriendlyByteBuf b) {
+            return new Anim(b.readVarInt(), b.readByte());
+        }
+    }
+
+    private static final SimpleChannel CHANNEL = ChannelBuilder.named(MrSculk.id("main")).networkProtocolVersion(2).simpleChannel();
 
     static void init() {
         CHANNEL.messageBuilder(State.class, NetworkDirection.PLAY_TO_CLIENT)
@@ -68,6 +82,8 @@ public final class Net {
             .encoder(Strike::write).decoder(Strike::read).consumerMainThread((m, c) -> ClientState.accept(m)).add();
         CHANNEL.messageBuilder(Use.class, NetworkDirection.PLAY_TO_SERVER)
             .encoder(Use::write).decoder(Use::read).consumerMainThread((m, c) -> Abilities.use(c.getSender(), m.ability)).add();
+        CHANNEL.messageBuilder(Anim.class, NetworkDirection.PLAY_TO_CLIENT)
+            .encoder(Anim::write).decoder(Anim::read).consumerMainThread((m, c) -> ClientState.accept(m)).add();
         CHANNEL.build();
     }
 
@@ -85,8 +101,17 @@ public final class Net {
         CHANNEL.send(state(of), PacketDistributor.PLAYER.with(to));
     }
 
-    static void strike(ServerPlayer p, List<Vec3> ends) {
+    static void strike(Entity p, List<Vec3> ends) {
         CHANNEL.send(new Strike(p.getId(), ends), PacketDistributor.TRACKING_ENTITY_AND_SELF.with(p));
+    }
+
+    /** The boss reuses the players' state packet, so the same tentacles, Core and glow draw on him. */
+    static void sync(Boss b, int exposed, int emerge) {
+        CHANNEL.send(new State(b.getId(), true, 0, 0, 1, exposed, emerge, new int[0]), PacketDistributor.TRACKING_ENTITY.with(b));
+    }
+
+    static void anim(Entity e, int anim) {
+        CHANNEL.send(new Anim(e.getId(), anim), PacketDistributor.TRACKING_ENTITY_AND_SELF.with(e));
     }
 
     public static void use(int ability) {

@@ -34,6 +34,15 @@ public final class Cfg {
         .comment("How far an Infection Heart spreads / Радиус Сердца заражения")
         .defineInRange("infectionHeartRadius", 16, 1, 64);
 
+    static final ForgeConfigSpec.BooleanValue NO_TOTEMS = B
+        .comment("The form cannot use totems / Тотемы не спасают скалк-форму").define("blockTotems", true);
+    static final ForgeConfigSpec.BooleanValue VILLAGERS_FEAR = B
+        .comment("Villagers flee / Жители убегают от скалк-формы").define("villagersFear", true);
+    static final ForgeConfigSpec.BooleanValue GOLEMS_HOSTILE = B
+        .comment("Iron golems attack / Железные големы нападают на скалк-форму").define("golemsHostile", true);
+    static final ForgeConfigSpec.IntValue HUNT_MINUTES = B
+        .comment("Length of a hunt / Длительность охоты, минут").defineInRange("huntMinutes", 15, 1, 120);
+
     static final ForgeConfigSpec SPEC = B.build();
 
     static boolean allowed(Player p) {

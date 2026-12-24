@@ -28,8 +28,8 @@ import net.minecraft.world.phys.Vec3;
 
 /** The six active abilities. Everything is decided on the server; clients only send which key was pressed. */
 public final class Abilities {
-    public static final int TENTACLE = 0, ECHO = 1, SONIC = 2, MASS = 3, WEAPON = 4, INFECT = 5, COUNT = 6;
-    public static final int[] COOLDOWN = {16, 160, 160, 20, 10, 20};
+    public static final int TENTACLE = 0, ECHO = 1, SONIC = 2, MASS = 3, WEAPON = 4, INFECT = 5, STORM = 6, COUNT = 7;
+    public static final int[] COOLDOWN = {16, 160, 160, 20, 10, 20, 900};
     private static final double REACH = 16;
 
     static void use(ServerPlayer p, int id) {
@@ -42,6 +42,7 @@ public final class Abilities {
             case SONIC -> sonic(p);
             case MASS -> mass(p);
             case WEAPON -> weapon(p);
+            case STORM -> storm(p);
             default -> infect(p);
         };
         if (done) {
@@ -107,6 +108,33 @@ public final class Abilities {
         }
         Net.strike(p, ends);
         return true;
+    }
+
+    // ---- storm: eight seconds of lashing at everything around
+
+    private static boolean storm(ServerPlayer p) {
+        if (!Form.spend(p, 30)) return false;
+        Form.live(p).storm = 160;
+        Form.sound(p, SoundEvents.WARDEN_ROAR, 3f, 0.9f);
+        p.level().sendParticles(ParticleTypes.SCULK_SOUL, p.getX(), p.getY(0.5), p.getZ(), 90, 1.5, 1, 1.5, 0.1);
+        return true;
+    }
+
+    static void tickStorm(ServerPlayer p, int left) {
+        if (left % 7 != 0) return;
+        ServerLevel level = p.level();
+        double r = 12 + 2 * Form.mass(p);
+        List<LivingEntity> near = new ArrayList<>(level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(r), e -> hittable(p, e) && p.hasLineOfSight(e)));
+        near.sort(Comparator.comparingDouble(p::distanceToSqr));
+        List<Vec3> ends = new ArrayList<>();
+        for (LivingEntity e : near.subList(0, Math.min(8, near.size()))) {
+            ends.add(e.getBoundingBox().getCenter());
+            e.hurtServer(level, level.damageSources().playerAttack(p), dmg(7 + Form.mass(p)));
+            p.heal(1);
+        }
+        while (ends.size() < 4) ends.add(p.position().add(level.random.nextGaussian() * 6, level.random.nextDouble() * 3, level.random.nextGaussian() * 6));
+        Net.strike(p, ends);
+        Form.sound(p, SoundEvents.WARDEN_ATTACK_IMPACT, 1.2f, 1.4f);
     }
 
     // ---- echolocation

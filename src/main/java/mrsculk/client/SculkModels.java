@@ -18,8 +18,142 @@ final class SculkModels {
         return LayerDefinition.create(PlayerModel.createMesh(new CubeDeformation(0.32f), slim), 64, 64);
     }
 
+    /** Marks a boss, whose whole skeleton is animated here and not by vanilla. */
+    static final class BossState extends AvatarRenderState {}
+
+    static class Posed extends PlayerModel {
+        Posed(ModelPart root, boolean slim) {
+            super(root, slim);
+        }
+
+        @Override
+        public void setupAnim(AvatarRenderState s) {
+            super.setupAnim(s);
+            if (s instanceof BossState) act(this, s);
+        }
+    }
+
+    static final class BossBody extends Posed {
+        BossBody(ModelPart root) {
+            super(root, false);
+        }
+
+        static LayerDefinition layer() {
+            return LayerDefinition.create(PlayerModel.createMesh(CubeDeformation.NONE, false), 64, 64);
+        }
+    }
+
+    private static float ease(float x) {
+        x = Math.clamp(x, 0, 1);
+        return x * x * (3 - 2 * x);
+    }
+
+    /** 0 to 1 over [a, b], held, then back to 0 over [c, d]. */
+    private static float hold(float t, float a, float b, float c, float d) {
+        return ease((t - a) / (b - a)) * (1 - ease((t - c) / (d - c)));
+    }
+
+    /** Leans the whole figure around its feet, x forward and z sideways. */
+    private static void lean(ModelPart root, float x, float z) {
+        root.xRot = x;
+        root.zRot = z;
+        root.y += 24 - 24 * Mth.cos(x) * Mth.cos(z);
+        root.z += -24 * Mth.sin(x);
+        root.x += 24 * Mth.sin(z);
+    }
+
+    private static void arms(PlayerModel m, float k, float xr, float zr, float xl, float zl) {
+        m.rightArm.xRot = Mth.lerp(k, m.rightArm.xRot, xr);
+        m.rightArm.zRot = Mth.lerp(k, m.rightArm.zRot, zr);
+        m.leftArm.xRot = Mth.lerp(k, m.leftArm.xRot, xl);
+        m.leftArm.zRot = Mth.lerp(k, m.leftArm.zRot, zl);
+    }
+
+    private static void act(PlayerModel m, AvatarRenderState s) {
+        ClientState.View v = ClientState.get(s.id);
+        float age = s.ageInTicks, w = Math.min(1, s.walkAnimationSpeed), stride = s.walkAnimationPos * 0.45f;
+        ModelPart root = m.root();
+        // Resting: slow breath, hanging heavy arms, a lurching tread.
+        float breath = Mth.sin(age * 0.09f);
+        m.rightArm.zRot += 0.16f + breath * 0.04f;
+        m.leftArm.zRot -= 0.16f + breath * 0.04f;
+        m.rightArm.xRot += -0.12f + breath * 0.03f;
+        m.leftArm.xRot += -0.12f - breath * 0.03f;
+        m.head.xRot += 0.1f + breath * 0.02f;
+        m.head.zRot = Mth.sin(age * 0.05f) * 0.07f;
+        float leanX = 0.1f + w * 0.14f, leanZ = Mth.sin(stride) * 0.09f * w;
+        if (v != null && v.anim != mrsculk.Net.NONE) {
+            float t = v.animTime();
+            switch (v.anim) {
+                case mrsculk.Net.ROAR -> {
+                    float k = hold(t, 0, 0.35f, 1.7f, 2.3f), shake = Mth.sin(t * 60) * 0.05f * k;
+                    arms(m, k, -0.5f + shake, 1.75f, -0.5f - shake, -1.75f);
+                    m.head.xRot = Mth.lerp(k, m.head.xRot, -0.75f + shake);
+                    leanX = Mth.lerp(k, leanX, t < 0.35f ? 0.3f : -0.28f);
+                    leanZ += shake;
+                }
+                case mrsculk.Net.SLAM -> {
+                    float up = hold(t, 0, 0.45f, 0.52f, 0.62f), down = hold(t, 0.52f, 0.62f, 0.8f, 1.15f);
+                    arms(m, up, -3.0f, 0.25f, -3.0f, -0.25f);
+                    arms(m, down, -0.75f, 0.2f, -0.75f, -0.2f);
+                    leanX += -0.3f * up + 0.75f * down;
+                    m.head.xRot += -0.4f * up - 0.35f * down;
+                    root.y += 3f * down;
+                }
+                case mrsculk.Net.SONIC -> {
+                    float charge = hold(t, 0, 1.2f, 1.62f, 1.72f), fire = hold(t, 1.62f, 1.72f, 2.0f, 2.4f), shake = Mth.sin(t * 70) * 0.04f * charge;
+                    arms(m, charge, 0.9f + shake, 0.7f, 0.9f - shake, -0.7f);
+                    arms(m, fire, -0.3f, 1.3f, -0.3f, -1.3f);
+                    leanX += -0.4f * charge + 0.45f * fire;
+                    m.head.xRot += 0.3f * charge - 0.6f * fire;
+                }
+                case mrsculk.Net.SWIPE -> {
+                    float back = hold(t, 0, 0.1f, 0.14f, 0.24f), cut = hold(t, 0.14f, 0.24f, 0.3f, 0.6f);
+                    arms(m, back, -1.7f, 1.2f, 0.3f, -0.3f);
+                    arms(m, cut, -1.1f, -0.7f, 0.5f, -0.4f);
+                    root.yRot = 0.5f * back - 0.6f * cut;
+                    leanX += 0.25f * cut;
+                }
+                case mrsculk.Net.STORM -> {
+                    float k = hold(t, 0, 0.4f, 3.7f, 4.3f), q = Mth.sin(t * 9) * 0.15f * k;
+                    arms(m, k, -0.2f + q, 1.5f + q, -0.2f - q, -1.5f + q);
+                    m.head.xRot = Mth.lerp(k, m.head.xRot, -0.5f);
+                    root.y -= (5 + Mth.sin(t * 4) * 1.5f) * k;
+                    m.rightLeg.xRot = Mth.lerp(k, m.rightLeg.xRot, 0.35f);
+                    m.leftLeg.xRot = Mth.lerp(k, m.leftLeg.xRot, 0.1f);
+                    leanX = Mth.lerp(k, leanX, -0.12f);
+                }
+                case mrsculk.Net.LEAP -> {
+                    float k = ease(t / 0.2f);
+                    arms(m, k, -2.8f, 0.3f, -2.8f, -0.3f);
+                    m.rightLeg.xRot = Mth.lerp(k, m.rightLeg.xRot, 0.9f);
+                    m.leftLeg.xRot = Mth.lerp(k, m.leftLeg.xRot, 0.5f);
+                    leanX = Mth.lerp(k, leanX, 0.35f);
+                }
+                case mrsculk.Net.LAND -> {
+                    float k = hold(t, 0, 0.05f, 0.25f, 0.7f);
+                    arms(m, k, -0.7f, 0.3f, -0.7f, -0.3f);
+                    root.y += 4f * k;
+                    leanX += 0.7f * k;
+                }
+                case mrsculk.Net.DEATH -> {
+                    float kneel = ease(t / 1.1f), fall = ease((t - 2.4f) / 0.9f), shake = Mth.sin(t * 45) * 0.06f * kneel * (1 - fall);
+                    arms(m, kneel, -0.9f + shake, -0.35f, -0.9f - shake, 0.35f); // clutching the Core
+                    m.rightLeg.xRot = Mth.lerp(kneel, m.rightLeg.xRot, 1.5f);
+                    m.leftLeg.xRot = Mth.lerp(kneel, m.leftLeg.xRot, 1.5f);
+                    m.head.xRot = Mth.lerp(kneel, m.head.xRot, 0.7f + shake);
+                    root.y += 10 * kneel;
+                    leanX = 0.15f * kneel + 1.35f * fall;
+                    leanZ = shake;
+                }
+                default -> { }
+            }
+        }
+        lean(root, leanX, leanZ);
+    }
+
     /** Core, sensor ears and back tentacles, hung on an otherwise empty player skeleton so they follow every pose. */
-    static final class Growth extends PlayerModel {
+    static final class Growth extends Posed {
         static final int ARMS = 4, SEGMENTS = 9;
         static final float SEG = 4f;
 

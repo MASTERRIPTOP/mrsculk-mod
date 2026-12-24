@@ -1,6 +1,8 @@
 package mrsculk;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.core.registries.Registries;
@@ -23,6 +25,7 @@ import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.living.LivingUseTotemEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 
 final class Events {
@@ -37,16 +40,22 @@ final class Events {
         LivingDeathEvent.BUS.addListener(Events::death);
         LivingChangeTargetEvent.BUS.addListener(Events::target);
         PlayerEvent.Clone.BUS.addListener(e -> Form.copy(e.getOriginal(), e.getEntity()));
-        PlayerEvent.PlayerLoggedInEvent.BUS.addListener(e -> Net.sync((ServerPlayer) e.getEntity()));
+        PlayerEvent.PlayerLoggedInEvent.BUS.addListener(e -> {
+            Net.sync((ServerPlayer) e.getEntity());
+            Hunt.login((ServerPlayer) e.getEntity());
+        });
         PlayerEvent.PlayerRespawnEvent.BUS.addListener(e -> fresh((ServerPlayer) e.getEntity()));
         PlayerEvent.PlayerChangedDimensionEvent.BUS.addListener(e -> Net.sync((ServerPlayer) e.getEntity()));
         PlayerEvent.PlayerLoggedOutEvent.BUS.addListener(e -> {
+            Hunt.logout((ServerPlayer) e.getEntity());
             Form.forget(e.getEntity());
             Abilities.endEcho((ServerPlayer) e.getEntity());
         });
         PlayerEvent.StartTracking.BUS.addListener(e -> {
             if (e.getTarget() instanceof ServerPlayer t && Form.active(t)) Net.syncTo(t, (ServerPlayer) e.getEntity());
         });
+        LivingUseTotemEvent.BUS.addListener(Events::totem);
+        TickEvent.ServerTickEvent.Post.BUS.addListener(e -> Hunt.flush(e.server()));
         RegisterCommandsEvent.BUS.addListener(Events::commands);
         LootTableLoadEvent.BUS.addListener(Events::loot);
     }
@@ -64,6 +73,10 @@ final class Events {
             p.setHealth(p.getMaxHealth());
         }
         Net.sync(p);
+    }
+
+    private static boolean totem(LivingUseTotemEvent e) {
+        return Cfg.NO_TOTEMS.get() && Form.active(e.getEntity());
     }
 
     /** Untouchable while climbing out of the ground. */
@@ -93,6 +106,7 @@ final class Events {
             Form.rise(p);
             return true;
         }
+        if (v instanceof ServerPlayer p && Hunt.died(p)) return true;
         ServerPlayer killer = e.getSource().getEntity() instanceof ServerPlayer k ? k
             : e.getSource().getEntity() instanceof Mob m && Infection.isInfected(m)
                 && level.getPlayerByUUID(Infection.owner(m)) instanceof ServerPlayer o ? o : null;
@@ -119,26 +133,50 @@ final class Events {
     }
 
     private static void commands(RegisterCommandsEvent e) {
-        e.getDispatcher().register(Commands.literal("mrsculk").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-            .then(Commands.literal("on").then(Commands.argument("player", EntityArgument.player()).executes(c -> {
+        var op = Commands.hasPermission(Commands.LEVEL_GAMEMASTERS);
+        e.getDispatcher().register(Commands.literal("mrsculk")
+            .then(Commands.literal("join").executes(c -> {
+                Hunt.join(c.getSource().getPlayerOrException());
+                return 1;
+            }))
+            .then(Commands.literal("leave").executes(c -> {
+                Hunt.quit(c.getSource().getPlayerOrException());
+                return 1;
+            }))
+            .then(Commands.literal("boss").requires(op).executes(c -> {
+                Boss.spawn(c.getSource().getLevel(), c.getSource().getPosition());
+                return 1;
+            }))
+            .then(Commands.literal("hunt").requires(op)
+                .then(Commands.literal("boss").executes(c -> open(c, null)))
+                .then(Commands.literal("stop").executes(c -> Hunt.stop(c.getSource().getServer()) ? 1 : 0))
+                .then(Commands.literal("player").then(Commands.argument("monster", EntityArgument.player())
+                    .executes(c -> open(c, EntityArgument.getPlayer(c, "monster"))))))
+            .then(Commands.literal("on").requires(op).then(Commands.argument("player", EntityArgument.player()).executes(c -> {
                 ServerPlayer p = EntityArgument.getPlayer(c, "player");
                 Form.become(p);
                 c.getSource().sendSuccess(() -> Component.translatable("cmd.mrsculk.on", p.getDisplayName()), true);
                 return 1;
             })))
-            .then(Commands.literal("off").then(Commands.argument("player", EntityArgument.player()).executes(c -> {
+            .then(Commands.literal("off").requires(op).then(Commands.argument("player", EntityArgument.player()).executes(c -> {
                 ServerPlayer p = EntityArgument.getPlayer(c, "player");
                 Form.leave(p);
                 c.getSource().sendSuccess(() -> Component.translatable("cmd.mrsculk.off", p.getDisplayName()), true);
                 return 1;
             })))
-            .then(Commands.literal("souls").then(Commands.argument("player", EntityArgument.player())
+            .then(Commands.literal("souls").requires(op).then(Commands.argument("player", EntityArgument.player())
                 .then(Commands.argument("amount", IntegerArgumentType.integer(0)).executes(c -> {
                     ServerPlayer p = EntityArgument.getPlayer(c, "player");
                     Form.addSouls(p, IntegerArgumentType.getInteger(c, "amount") - Form.souls(p));
                     c.getSource().sendSuccess(() -> Component.translatable("cmd.mrsculk.souls", p.getDisplayName(), Form.souls(p)), true);
                     return 1;
                 })))));
+    }
+
+    private static int open(CommandContext<CommandSourceStack> c, ServerPlayer monster) {
+        if (Hunt.open(c.getSource().getServer(), monster, 30)) return 1;
+        c.getSource().sendFailure(Component.translatable("hunt.mrsculk.busy"));
+        return 0;
     }
 
     private Events() {}

@@ -8,6 +8,11 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.resources.ResourceKey;
+import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -49,6 +54,13 @@ public final class MrSculk {
 
     public static final RegistryObject<MobEffect> INFECTION = EFFECTS.register("infection", InfectionEffect::new);
 
+    static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, ID);
+    public static final RegistryObject<EntityType<Boss>> BOSS = ENTITIES.register("boss", () -> EntityType.Builder.<Boss>of(Boss::new, MobCategory.MONSTER)
+        .sized(0.6f, 1.8f).eyeHeight(1.62f).fireImmune().clientTrackingRange(10).updateInterval(2)
+        .build(ResourceKey.create(Registries.ENTITY_TYPE, id("boss"))));
+    public static final RegistryObject<Item> EGG = ITEMS.register("boss_spawn_egg",
+        () -> new SpawnEggItem(new Item.Properties().setId(ITEMS.key("boss_spawn_egg")).spawnEgg(BOSS.get()).rarity(Rarity.EPIC)));
+
     static {
         TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.mrsculk"))
@@ -60,6 +72,7 @@ public final class MrSculk {
                 out.accept(BLADE.get());
                 out.accept(SCYTHE.get());
                 out.accept(MAUL.get());
+                out.accept(EGG.get());
             }).build());
     }
 
@@ -78,6 +91,8 @@ public final class MrSculk {
         ITEMS.register(bus);
         EFFECTS.register(bus);
         TABS.register(bus);
+        ENTITIES.register(bus);
+        EntityAttributeCreationEvent.BUS.addListener(e -> e.put(BOSS.get(), Boss.attributes().build()));
         context.registerConfig(ModConfig.Type.COMMON, Cfg.SPEC);
         Net.init();
         Events.init();

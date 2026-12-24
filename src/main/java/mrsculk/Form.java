@@ -39,8 +39,17 @@ public final class Form {
     /** State that need not survive a restart. */
     static final class Live {
         final int[] cooldown = new int[Abilities.COUNT];
-        int emerge, sinceHurt = 9999;
+        int emerge, storm, sinceHurt = 9999;
         boolean dirty = true;
+    }
+
+    /** Puts back the form a player had before a hunt changed it. */
+    static void restore(ServerPlayer p, CompoundTag saved) {
+        p.getPersistentData().put(KEY, saved.copy());
+        LIVE.remove(p.getUUID());
+        body(p);
+        if (!active(p)) p.removeEffect(MobEffects.NIGHT_VISION);
+        Net.sync(p);
     }
 
     private static final Map<UUID, Live> LIVE = new HashMap<>();
@@ -201,6 +210,8 @@ public final class Form {
                 level.sendParticles(ParticleTypes.SCULK_CHARGE_POP, p.getX(), p.getY() + 0.1, p.getZ(), 10, 0.6, 0.1, 0.6, 0.05);
             if (l.emerge == 0) l.dirty = true;
         }
+        if (l.storm > 0) Abilities.tickStorm(p, --l.storm);
+        if (p.tickCount % 5 == 0) Infection.scare(level, p);
         int ex = exposed(p);
         if (ex > 0) {
             d.putInt("exposed", ex - 1);
@@ -310,7 +321,7 @@ public final class Form {
         ServerLevel level = p.level();
         level.sendParticles(ParticleTypes.SCULK_SOUL, p.getX(), p.getY(0.6), p.getZ(), 150, 0.6, 0.8, 0.6, 0.15);
         sound(p, SoundEvents.WARDEN_DEATH, 4f, 0.8f);
-        p.spawnAtLocation(level, new ItemStack(Items.ECHO_SHARD, 3));
+        if (!Hunt.playing(p)) p.spawnAtLocation(level, new ItemStack(Items.ECHO_SHARD, 3));
         leave(p);
         data(p).putInt("souls", 0);
         level.getServer().getPlayerList().broadcastSystemMessage(
@@ -319,6 +330,8 @@ public final class Form {
 
     /** Instead of dying, sink and rise somewhere close. */
     static void rise(ServerPlayer p) {
+        // In a hunt every return costs the Core a quarter, so the prey can be worn down.
+        if (Hunt.isMonster(p)) data(p).putFloat("core", Math.max(1, core(p) - Cfg.CORE_HEALTH.get() * 0.25f));
         ServerLevel level = p.level();
         level.sendParticles(ParticleTypes.SCULK_SOUL, p.getX(), p.getY(0.4), p.getZ(), 80, 0.6, 0.6, 0.6, 0.08);
         sound(p, SoundEvents.WARDEN_DIG, 2f, 1f);
