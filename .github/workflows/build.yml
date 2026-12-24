@@ -22,6 +22,9 @@ jobs:
           key: gradle-${{ hashFiles('build.gradle', 'gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-
       - run: chmod +x gradlew && ./gradlew build
+      - name: Jar is complete
+        run: |
+          f=$(ls build/libs/*.jar); unzip -l $f | grep -q 'mrsculk/MrSculk.class' && unzip -l $f | grep -q 'META-INF/mods.toml' && unzip -l $f | grep -q 'assets/mrsculk/lang/ru_ru.json' && [ $(stat -c %s $f) -gt 100000 ]
       - uses: actions/upload-artifact@v4
         with: {name: mod, path: build/libs/*.jar}
       - name: Dedicated server starts
