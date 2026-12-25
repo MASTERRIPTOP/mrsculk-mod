@@ -3,7 +3,7 @@ plugins {
     id 'net.minecraftforge.gradle' version '[7.0.3,8)'
 }
 
-version = '1.2.0'
+version = '1.3.0'
 group = 'mrsculk'
 base.archivesName = 'mrsculk-forge-1.21.11'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
