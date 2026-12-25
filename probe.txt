@@ -1,4 +1,11 @@
-code net.minecraft.world.entity.Avatar hurtServer
-code net.minecraft.world.entity.LivingEntity applyItemBlocking
-code net.minecraft.world.entity.LivingEntity isInvulnerableTo
-code net.minecraft.world.entity.player.Player isInvulnerableTo
+list net.minecraft.server.network.ServerGamePacketListenerImpl [Ll]oaded|clientLoad
+code net.minecraft.server.network.ServerGamePacketListenerImpl hasClientLoaded
+code net.minecraft.server.network.ServerGamePacketListenerImpl markClientLoaded
+code net.minecraft.server.network.ServerGamePacketListenerImpl markClientUnloadedAfterDeath
+code net.minecraft.server.network.ServerGamePacketListenerImpl restartClientLoadTimerAfterRespawn
+code net.minecraft.server.network.ServerGamePacketListenerImpl tickClientLoadTimeout
+code net.minecraft.server.network.ServerGamePacketListenerImpl handleAcceptPlayerLoad
+list net.minecraft.client.multiplayer.ClientPacketListener [Ll]oad
+list net.minecraft.client.multiplayer.LevelLoadTracker .
+code net.minecraft.client.multiplayer.LevelLoadTracker tickClientLoad
+list net.minecraft.client.gui.screens.LevelLoadingScreen .
