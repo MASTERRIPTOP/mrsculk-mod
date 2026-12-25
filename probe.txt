@@ -1,0 +1,5 @@
+code net.minecraft.server.level.ServerPlayer canHarmPlayer
+code net.minecraft.world.entity.player.Player canHarmPlayer
+code net.minecraft.world.entity.player.Player hurtServer
+code net.minecraft.server.level.ServerPlayer isInvulnerableTo
+list net.minecraft.server.level.ServerPlayer gameMode|isPvp|canHarm

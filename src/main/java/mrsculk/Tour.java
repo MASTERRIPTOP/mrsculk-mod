@@ -566,7 +566,9 @@ public final class Tour {
         server(20, p -> {
             Form.data(p).putInt("exposed", 200);
             p.damageCooldownTime = 0;
-            p.hurtServer(p.level(), p.damageSources().playerAttack(hunter), 5000);
+            boolean hit = p.hurtServer(p.level(), p.damageSources().playerAttack(hunter), 5000);
+            System.out.println("TOUR note core blow landed=" + hit + " canHarm=" + p.canHarmPlayer(hunter) + " invulnerable=" + p.isInvulnerable()
+                + " temp=" + p.isTemporarilyInvulnerable() + " exposed=" + Form.exposed(p) + " mode=" + p.gameMode() + " hunterWorld=" + hunter.level().dimension().identifier());
         });
         server(20, p -> check("hunters win by the Core, prey survives", p.isAlive() && !Form.active(p)
             && p.level().dimension() == net.minecraft.world.level.Level.OVERWORLD, p.getHealth() + " " + p.level().dimension()));
