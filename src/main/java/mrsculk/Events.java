@@ -106,7 +106,7 @@ final class Events {
             return true;
         }
         if (v instanceof ServerPlayer p && Hunt.died(p)) return true;
-        if (v.getType() == net.minecraft.world.entity.EntityType.CAT && e.getSource().getEntity() instanceof ServerPlayer k) Boss.catKilled(level, v, k);
+        if (v.getType() == net.minecraft.world.entity.EntityTypes.CAT && e.getSource().getEntity() instanceof ServerPlayer k) Boss.catKilled(level, v, k);
         ServerPlayer killer = e.getSource().getEntity() instanceof ServerPlayer k ? k
             : e.getSource().getEntity() instanceof Mob m && Infection.isInfected(m)
                 && level.getPlayerByUUID(Infection.owner(m)) instanceof ServerPlayer o ? o : null;

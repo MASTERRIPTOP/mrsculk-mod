@@ -86,7 +86,7 @@ public final class Abilities {
                 double d = pull.length();
                 if (d > 2) {
                     e.setDeltaMovement(pull.scale(Math.min(1.6, d * 0.16) / d).add(0, 0.25, 0));
-                    e.hurtMarked = true;
+                    MrSculk.jolt(e);
                 }
             }
             Form.sound(p, SoundEvents.WARDEN_ATTACK_IMPACT, 1.4f, 1.2f);
@@ -98,7 +98,7 @@ public final class Abilities {
             Vec3 pull = at.subtract(p.position());
             double d = pull.length();
             p.setDeltaMovement(pull.scale(Math.min(2.4, 0.5 + d * 0.13) / Math.max(1, d)).add(0, 0.35, 0));
-            p.hurtMarked = true;
+            MrSculk.jolt(p);
             p.fallDistance = 0;
             Form.sound(p, SoundEvents.SCULK_SHRIEKER_STEP, 1.5f, 0.6f);
         }
@@ -136,7 +136,7 @@ public final class Abilities {
             e.hurtServer(level, level.damageSources().playerAttack(p), dmg(7 + Form.mass(p)));
             p.heal(1);
         }
-        while (ends.size() < 4) ends.add(p.position().add(level.random.nextGaussian() * 6, level.random.nextDouble() * 3, level.random.nextGaussian() * 6));
+        while (ends.size() < 4) ends.add(p.position().add(level.getRandom().nextGaussian() * 6, level.getRandom().nextDouble() * 3, level.getRandom().nextGaussian() * 6));
         Net.strike(p, ends);
         Form.sound(p, SoundEvents.WARDEN_ATTACK_IMPACT, 1.2f, 1.4f);
     }
@@ -199,7 +199,7 @@ public final class Abilities {
                 done.add(e);
                 e.hurtServer(level, level.damageSources().sonicBoom(p), dmg(18 + 4 * Form.mass(p)));
                 e.push(look.x * 1.6, 0.4, look.z * 1.6);
-                e.hurtMarked = true;
+                MrSculk.jolt(e);
             }
         }
         Form.sound(p, SoundEvents.WARDEN_SONIC_BOOM, 3f, 1f);

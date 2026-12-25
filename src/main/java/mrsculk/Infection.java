@@ -32,7 +32,7 @@ public final class Infection {
         BlockPos up = pos.above();
         if (level.getBlockState(up).isCollisionShapeFullBlock(level, up)) return false;
         level.setBlock(pos, Blocks.SCULK.defaultBlockState(), Block.UPDATE_ALL);
-        if (level.getBlockState(up).isAir() && level.random.nextInt(24) == 0)
+        if (level.getBlockState(up).isAir() && level.getRandom().nextInt(24) == 0)
             level.setBlock(up, Blocks.SCULK_SENSOR.defaultBlockState(), Block.UPDATE_ALL);
         level.sendParticles(ParticleTypes.SCULK_CHARGE_POP, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 3, 0.3, 0.05, 0.3, 0.02);
         return true;

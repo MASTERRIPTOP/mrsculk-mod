@@ -23,6 +23,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -194,7 +195,7 @@ public final class Boss extends Monster {
                         ends.add(e.getBoundingBox().getCenter());
                         hit(level, e, 7);
                         e.push(position().subtract(e.position()).normalize().scale(0.35));
-                        e.hurtMarked = true;
+                        MrSculk.jolt(e);
                     }
                     while (ends.size() < 4) ends.add(ground(level, position().add(random.nextGaussian() * 9, 0, random.nextGaussian() * 9)));
                     Net.strike(this, ends);
@@ -264,7 +265,7 @@ public final class Boss extends Monster {
         for (Player p : near(level, 16)) {
             Vec3 away = p.position().subtract(position()).multiply(1, 0, 1).normalize();
             p.push(away.x * 1.4, 0.5, away.z * 1.4);
-            p.hurtMarked = true;
+            MrSculk.jolt(p);
         }
         for (int i = 0; i < wait.length; i++) wait[i] = Math.max(wait[i], 45);
     }
@@ -288,7 +289,7 @@ public final class Boss extends Monster {
             Vec3 pull = position().subtract(e.position());
             double d = Math.max(1, pull.length());
             e.setDeltaMovement(pull.scale(Math.min(2, d * 0.14) / d).add(0, 0.35, 0));
-            e.hurtMarked = true;
+            MrSculk.jolt(e);
         }
         if (ends.isEmpty()) return;
         Net.strike(this, ends);
@@ -306,7 +307,7 @@ public final class Boss extends Monster {
                 done.add(e);
                 e.hurtServer(level, level.damageSources().sonicBoom(this), 18 + 3 * phase);
                 e.push(dir.x * 1.8, 0.5, dir.z * 1.8);
-                e.hurtMarked = true;
+                MrSculk.jolt(e);
             }
         }
         noise(SoundEvents.WARDEN_SONIC_BOOM, 5f, 0.9f);
@@ -321,7 +322,7 @@ public final class Boss extends Monster {
             hit(level, e, damage);
             Vec3 away = e.position().subtract(position()).multiply(1, 0, 1).normalize();
             e.push(away.x * 0.9, 0.75, away.z * 0.9);
-            e.hurtMarked = true;
+            MrSculk.jolt(e);
         }
         Infection.corruptArea(level, blockPosition().below(), 4);
     }
@@ -330,7 +331,7 @@ public final class Boss extends Monster {
         wait[SUMMON] = 420;
         int have = level.getEntitiesOfClass(Mob.class, getBoundingBox().inflate(48), m -> m.getPersistentData().contains(MINION)).size();
         for (int i = have; i < Math.min(8, have + 2 + phase); i++) {
-            Mob m = (i % 3 == 2 ? EntityType.CAVE_SPIDER : EntityType.HUSK).create(level, EntitySpawnReason.MOB_SUMMONED);
+            Mob m = (i % 3 == 2 ? EntityTypes.CAVE_SPIDER : EntityTypes.HUSK).create(level, EntitySpawnReason.MOB_SUMMONED);
             Vec3 at = ground(level, position().add(random.nextGaussian() * 5, 0, random.nextGaussian() * 5));
             m.setPos(at.x, at.y + 0.05, at.z);
             m.getPersistentData().putBoolean(MINION, true);
@@ -357,7 +358,7 @@ public final class Boss extends Monster {
             for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(s.at.add(0, 1.5, 0), 3.4, 4, 3.4), this::foe)) {
                 hit(level, e, 12);
                 e.push(0, 0.8, 0);
-                e.hurtMarked = true;
+                MrSculk.jolt(e);
             }
             return true;
         });

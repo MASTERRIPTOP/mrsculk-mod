@@ -123,7 +123,7 @@ final class Hunt {
                     return;
                 }
                 say(s, Component.translatable("hunt.mrsculk.building"));
-                arena = new Arena(s.getLevel(Arena.DIM), s.overworld().random.nextLong());
+                arena = new Arena(s.getLevel(Arena.DIM), s.overworld().getRandom().nextLong());
                 stage = Stage.BUILDING;
             }
             case BUILDING -> {
@@ -203,7 +203,7 @@ final class Hunt {
         // Once a minute the prey shows through walls for a few seconds, so nobody can hide for the whole hunt.
         if (ticks % 1200 == 0 && monster != null && s.getPlayerList().getPlayer(monster) instanceof ServerPlayer m) {
             m.addEffect(new MobEffectInstance(MobEffects.GLOWING, 80));
-            for (ServerPlayer p : members(s)) p.displayClientMessage(Component.translatable("hunt.mrsculk.seen"), true);
+            for (ServerPlayer p : members(s)) p.sendOverlayMessage(Component.translatable("hunt.mrsculk.seen"));
         }
         if (stage == Stage.RUNNING) bells(s, l);
         if (stage == Stage.RUNNING && hunters.isEmpty()) finish(s, false);
@@ -230,7 +230,7 @@ final class Hunt {
                 p.teleportTo(s.getLevel(Arena.DIM), v.x, v.y, v.z, Set.of(), 180, 0, true);
                 p.setHealth(p.getMaxHealth());
                 p.getFoodData().eat(20, 1f);
-                p.invulnerableTime = 60;
+                p.setInvulnerableTime(60);
             });
         } else {
             say(s, Component.translatable("hunt.mrsculk.fell", p.getDisplayName(), hunters.size() - 1));
@@ -275,7 +275,7 @@ final class Hunt {
             boss.resonate(200);
             hit = true;
         }
-        for (ServerPlayer p : members(s)) p.displayClientMessage(Component.translatable(hit ? "hunt.mrsculk.bell_hit" : "hunt.mrsculk.bell_miss"), true);
+        for (ServerPlayer p : members(s)) p.sendOverlayMessage(Component.translatable(hit ? "hunt.mrsculk.bell_hit" : "hunt.mrsculk.bell_miss"));
     }
 
     // ---- hunters' gear, lent for the hunt

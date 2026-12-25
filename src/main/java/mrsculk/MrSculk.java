@@ -85,6 +85,13 @@ public final class MrSculk {
             .fireResistant().rarity(Rarity.RARE)));
     }
 
+    /** Tells the client at once that something was thrown; a player does not learn of it otherwise. */
+    static void jolt(net.minecraft.world.entity.Entity e) {
+        e.needsSync = true;
+        if (e instanceof net.minecraft.server.level.ServerPlayer p)
+            p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(p));
+    }
+
     public static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(ID, path);
     }

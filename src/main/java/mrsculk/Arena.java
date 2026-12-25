@@ -333,14 +333,14 @@ final class Arena {
                         if (level.getBlockState(p) != s) level.setBlock(p, s, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
                         if (s.is(Blocks.CHEST) && level.getBlockEntity(p) instanceof RandomizableContainerBlockEntity c) {
                             c.clearContent();
-                            c.setLootTable(SUPPLIES, level.random.nextLong());
+                            c.setLootTable(SUPPLIES, level.getRandom().nextLong());
                         }
                     }
         }
         if (chunk < side * side) return false;
-        level.getStructureManager().get(MrSculk.id("lab")).ifPresent(t -> {
+        level.getStructureTemplateManager().get(MrSculk.id("lab")).ifPresent(t -> {
             BlockPos at = new BlockPos(-8, 64, -7);
-            t.placeInWorld(level, at, at, new StructurePlaceSettings(), level.random, Block.UPDATE_CLIENTS);
+            t.placeInWorld(level, at, at, new StructurePlaceSettings(), level.getRandom(), Block.UPDATE_CLIENTS);
         });
         BELLS.clear();
         BELLS.addAll(bells);

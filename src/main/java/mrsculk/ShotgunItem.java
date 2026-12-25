@@ -70,17 +70,17 @@ final class ShotgunItem extends Item {
             }
         }
         hits.forEach((e, n) -> {
-            e.invulnerableTime = 0;
+            e.setInvulnerableTime(0);
             e.hurtServer(level, p.damageSources().playerAttack(p), n * PELLET_DAMAGE);
             e.push(look.x * 0.12 * n, 0.05 * n, look.z * 0.12 * n);
-            e.hurtMarked = true;
+            MrSculk.jolt(e);
         });
         Vec3 muzzle = eye.add(look.scale(1.1)).add(0, -0.2, 0);
         level.sendParticles(ParticleTypes.LARGE_SMOKE, muzzle.x, muzzle.y, muzzle.z, 8, 0.15, 0.15, 0.15, 0.02);
         level.sendParticles(ParticleTypes.FLAME, muzzle.x, muzzle.y, muzzle.z, 6, 0.1, 0.1, 0.1, 0.03);
         level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, SoundSource.PLAYERS, 2.5f, 0.55f);
         p.push(-look.x * 0.3, 0.06, -look.z * 0.3);
-        p.hurtMarked = true;
+        MrSculk.jolt(p);
     }
 
     @Override

@@ -64,7 +64,7 @@ public final class SoulWeapon extends Item {
             }
             case MAUL -> {
                 target.push(0, 0.55, 0);
-                target.hurtMarked = true;
+                MrSculk.jolt(target);
                 level.sendParticles(ParticleTypes.SCULK_CHARGE_POP, target.getX(), target.getY(), target.getZ(), 30, 0.8, 0.1, 0.8, 0.08);
                 level.playSound(null, target.blockPosition(), SoundEvents.WARDEN_ATTACK_IMPACT, SoundSource.PLAYERS, 1f, 0.8f);
             }

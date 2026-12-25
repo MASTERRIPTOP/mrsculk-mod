@@ -1,6 +1,5 @@
 package mrsculk;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,16 +16,10 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 final class ImplantTableBlock extends Block {
-    private static final MapCodec<ImplantTableBlock> CODEC = simpleCodec(ImplantTableBlock::new);
     private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 13, 16);
 
     ImplantTableBlock(Properties p) {
         super(p);
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     @Override
@@ -43,7 +36,7 @@ final class ImplantTableBlock extends Block {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState s, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!level.isClientSide()) player.displayClientMessage(Component.translatable("msg.mrsculk.table"), true);
+        if (!level.isClientSide()) player.sendOverlayMessage(Component.translatable("msg.mrsculk.table"));
         return InteractionResult.SUCCESS;
     }
 }

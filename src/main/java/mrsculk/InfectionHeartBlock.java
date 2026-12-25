@@ -1,6 +1,5 @@
 package mrsculk;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -18,16 +17,10 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Beats forever and turns natural ground around it into sculk, never past the configured radius. */
 final class InfectionHeartBlock extends Block {
-    private static final MapCodec<InfectionHeartBlock> CODEC = simpleCodec(InfectionHeartBlock::new);
     private static final int BEAT = 30;
 
     InfectionHeartBlock(Properties p) {
         super(p);
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     @Override
@@ -42,7 +35,7 @@ final class InfectionHeartBlock extends Block {
         if (level instanceof ServerLevel sl) {
             if (!player.getAbilities().instabuild) stack.shrink(1);
             level.removeBlock(pos, false);
-            Boss.spawn(sl, pos.getBottomCenter());
+            Boss.spawn(sl, net.minecraft.world.phys.Vec3.atBottomCenterOf(pos));
         }
         return InteractionResult.SUCCESS;
     }

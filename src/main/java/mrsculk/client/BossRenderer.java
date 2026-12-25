@@ -59,7 +59,7 @@ final class BossRenderer extends EntityRenderer<Boss, BossRenderer.Holder> {
 
     // Tentacles reach far past the body, so do not cull by the body alone.
     @Override
-    protected AABB getBoundingBoxForCulling(Boss b) {
+    protected AABB getBoundingBoxForCulling(Boss b, float partial) {
         return b.getBoundingBox().inflate(8);
     }
 
@@ -81,7 +81,6 @@ final class BossRenderer extends EntityRenderer<Boss, BossRenderer.Holder> {
             super.extractRenderState(b, s, partial);
             HumanoidMobRenderer.extractHumanoidRenderState(b, s, partial, itemModelResolver);
             s.id = b.getId();
-            s.attackTime = 0;
             s.showHat = s.showJacket = s.showLeftPants = s.showRightPants = s.showLeftSleeve = s.showRightSleeve = true;
         }
 

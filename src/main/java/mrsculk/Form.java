@@ -122,7 +122,7 @@ public final class Form {
     }
 
     static void say(ServerPlayer p, Component c) {
-        p.displayClientMessage(c, true);
+        p.sendOverlayMessage(c);
     }
 
     static void sound(ServerPlayer p, SoundEvent s, float volume, float pitch) {
@@ -401,7 +401,7 @@ public final class Form {
         ServerLevel level = p.level();
         BlockPos at = p.blockPosition();
         for (int i = 0; i < 40; i++) {
-            BlockPos c = at.offset(level.random.nextInt(21) - 10, 5, level.random.nextInt(21) - 10);
+            BlockPos c = at.offset(level.getRandom().nextInt(21) - 10, 5, level.getRandom().nextInt(21) - 10);
             if (!level.isLoaded(c)) continue;
             for (int y = 0; y < 12; y++) {
                 BlockPos f = c.below(y);
