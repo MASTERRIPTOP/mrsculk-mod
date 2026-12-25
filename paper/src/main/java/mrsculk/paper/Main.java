@@ -23,6 +23,8 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 public final class Main extends JavaPlugin {
     static Main plugin;
+    /** The pack this jar was built with; its hash is baked in, so no other file will do. */
+    private static final String PACK = "https://raw.githubusercontent.com/MASTERRIPTOP/mrsculk-mod/v1/paper/pack/mrsculk-pack-2.zip";
     private String packHash = "";
 
     @Override
@@ -44,6 +46,8 @@ public final class Main extends JavaPlugin {
         Bukkit.getScheduler().runTaskTimer(this, Hunt::tick, 1, 1);
         registerCommand("mrsculk", "MrSculk_M", new Cmd());
         Bukkit.getOnlinePlayers().forEach(Form::load);
+        getLogger().info("MrSculk " + getPluginMeta().getVersion() + " готов. Сервер: " + Bukkit.getName() + " " + Bukkit.getMinecraftVersion()
+            + ", Java " + System.getProperty("java.version") + ". Команда: /mrsculk");
         if (Boolean.getBoolean("mrsculk.test")) {
             try {
                 Class.forName("mrsculk.paper.SelfTest").getMethod("start").invoke(null);
@@ -79,6 +83,8 @@ public final class Main extends JavaPlugin {
     void sendPack(Player p) {
         String url = getConfig().getString("resource-pack-url", "");
         if (url.isEmpty()) return;
+        // A config.yml written by an older version still names the older pack, whose hash this jar does not carry.
+        if (url.matches("https://raw\\.githubusercontent\\.com/MASTERRIPTOP/mrsculk-mod/.*/mrsculk-pack-\\d+\\.zip")) url = PACK;
         ResourcePackInfo info = ResourcePackInfo.resourcePackInfo(UUID.nameUUIDFromBytes(url.getBytes()), URI.create(url), packHash);
         p.sendResourcePacks(ResourcePackRequest.resourcePackRequest().packs(info).required(getConfig().getBoolean("resource-pack-required"))
             .prompt(mm("<dark_aqua>Ресурспак MrSculk_M: щупальца, босс и предметы</dark_aqua>")).build());

@@ -32,10 +32,12 @@ def cube(x,y,z,w,h,d,u,v,t,grow=0,light=0):
     return o
 def model(n,tx,els):
     item(n); J(A+f'models/item/{n}.json',{"textures":{**{k:"mrsculk:item/"+v for k,v in tx.items()},"particle":"mrsculk:item/growth"},"elements":els})
-T={"b":"boss","g":"boss_glow","s":"sculk_skin"}
+tex('entity/boss_overlay.png','boss_overlay')
+T={"b":"boss","g":"boss_glow","s":"boss_overlay"}
 def limb(n,box,uv,over):
-    x,y,z,w,h,d=box
-    model(n,T,[cube(x,y,z,w,h,d,*uv,"b"),cube(x,y,z,w,h,d,*over,"b",.25),cube(x,y,z,w,h,d,*uv,"s",.32),cube(x,y,z,w,h,d,*uv,"g",.36,1)])
+    # second skin layer as on a player (0.5 on the head, 0.25 elsewhere), growth above it, the glow on top of all
+    x,y,z,w,h,d=box; o=.5 if n=='boss_head' else .25
+    model(n,T,[cube(x,y,z,w,h,d,*uv,"b"),cube(x,y,z,w,h,d,*over,"b",o),cube(x,y,z,w,h,d,*uv,"s",o+.14),cube(x,y,z,w,h,d,*uv,"g",o+.18,1)])
 limb('boss_head',(-4,-8,-4,8,8,8),(0,0),(32,0)); limb('boss_body',(-4,0,-2,8,12,4),(16,16),(16,32))
 limb('boss_arm_r',(-3,-2,-2,4,12,4),(40,16),(40,32)); limb('boss_arm_l',(-1,-2,-2,4,12,4),(32,48),(48,48))
 limb('boss_leg_r',(-2,0,-2,4,12,4),(0,16),(0,32)); limb('boss_leg_l',(-2,0,-2,4,12,4),(16,48),(0,48))
@@ -69,7 +71,8 @@ def zipd(src,out):
         for r,_,fs in sorted(os.walk(src)):
             for f in sorted(fs):
                 p=os.path.join(r,f); i=zipfile.ZipInfo(os.path.relpath(p,src),(2026,1,1,0,0,0)); i.compress_type=zipfile.ZIP_DEFLATED; z.writestr(i,open(p,'rb').read())
-zipd(K,P+'pack/mrsculk-pack-1.zip'); open(R+'pack.sha1','w').write(hashlib.sha1(open(P+'pack/mrsculk-pack-1.zip','rb').read()).hexdigest())
+PK=P+'pack/mrsculk-pack-2.zip'
+zipd(K,PK); open(R+'pack.sha1','w').write(hashlib.sha1(open(PK,'rb').read()).hexdigest())
 # datapack
 J(D+'pack.mcmeta',{"pack":{"description":"MrSculk_M","min_format":94,"max_format":9999}})
 def comp(id,name,rar):
@@ -80,6 +83,7 @@ def fix(o):
         if o.get("name")=="mrsculk:warden_core": return {**comp("warden_core","Ядро Вардена","epic"),"weight":o.get("weight",1)}
         return {k:fix(v) for k,v in o.items()}
     return o
+J(D+'data/mrsculk/advancement/masochist.json',{"display":{"icon":{"id":"minecraft:cat_spawn_egg"},"title":"Мазохист","description":"Убить кошку на глазах у MrSculk_M","frame":"challenge","show_toast":True,"announce_to_chat":True,"hidden":True},"criteria":{"cat":{"trigger":"minecraft:impossible"}}})
 LT='data/mrsculk/loot_table/chests/'
 # journals and the Core are added by the plugin itself; the tables hold the rest
 for n,skip in(('lab_journals',4),('lab_core',1),('hunt_supplies',0)):
@@ -111,4 +115,4 @@ t,p=payload({"DataVersion""",1)
 import random
 OUT=D+'data/mrsculk/'
 exec(lab)
-print(os.path.getsize(P+'pack/mrsculk-pack-1.zip'),open(R+'pack.sha1').read())
+print(os.path.getsize(PK),open(R+'pack.sha1').read())

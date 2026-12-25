@@ -16,7 +16,14 @@ villagers-fear: true
 golems-hostile: true
 hunt-minutes: 15
 hunt-lobby-seconds: 30
+# Охота: множитель урона охотников по монстру, предел привыкания монстра на охоте,
+# жизней у охотника, выдавать ли снаряжение на время охоты, перезарядка колокола на арене (сек)
+hunt-hunter-damage: 1.5
+hunt-max-adaptation: 0.35
+hunt-lives: 2
+hunt-kit: true
+bell-cooldown-seconds: 40
 # Ресурспак: без него щупальца и босс выглядят как обычные предметы.
 # Если файл лежит у тебя на другом хостинге, поменяй ссылку. Пустая ссылка = не отправлять.
-resource-pack-url: "https://raw.githubusercontent.com/MASTERRIPTOP/mrsculk-mod/v1/paper/pack/mrsculk-pack-1.zip"
+resource-pack-url: "https://raw.githubusercontent.com/MASTERRIPTOP/mrsculk-mod/v1/paper/pack/mrsculk-pack-2.zip"
 resource-pack-required: false

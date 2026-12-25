@@ -274,6 +274,20 @@ public final class SelfTest {
         step(220, p -> { });
         step(5, p -> { check("boss fights on his own", p.isDead() || p.getHealth() < 20, p.getHealth()); boss.discard(); clean(p); if (p.isDead()) p.spigot().respawn(); });
 
+        // ---- the cat
+        step(40, p -> {
+            p.setInvulnerable(true);
+            p.setHealth(Fx.max(p));
+            boss = Boss.spawn(p.getLocation().add(0, 0, 12));
+            boss.h.setAI(false);
+            boss.force(-1);
+            hurt(spawn(p, org.bukkit.entity.Cat.class, 2, false), 100, p);
+            var adv = Bukkit.getAdvancement(Main.key("masochist"));
+            check("the cat is avenged", adv != null && p.getAdvancementProgress(adv).isDone() && boss.h.getTarget() == p, adv + " target " + boss.h.getTarget());
+        });
+        shot("36_masochist");
+        step(5, p -> { boss.discard(); clean(p); p.setInvulnerable(false); });
+
         // ---- hunts
         step(40, p -> {
             p.setHealth(Fx.max(p));
@@ -281,13 +295,44 @@ public final class SelfTest {
             check("lobby opens", Hunt.open(null, 1), "");
             Hunt.join(p);
         });
-        step(140, p -> { });
-        step(5, p -> { check("hunter in the arena", p.getWorld().getName().equals(Arena.NAME) && Hunt.playing(p), p.getLocation()); p.setInvulnerable(true); });
+        step(400, p -> { });
+        step(5, p -> {
+            check("hunter in the arena", p.getWorld().getName().equals(Arena.NAME) && Hunt.playing(p), p.getLocation());
+            p.setInvulnerable(true);
+            int lent = 0;
+            for (ItemStack i : p.getInventory().getContents()) if (Hunt.isLent(i)) lent++;
+            check("hunter is given gear", lent == 10, lent);
+            check("a lone hunter hits harder", Hunt.boss() != null && Hunt.hunterDamage(p, Hunt.boss().h) == 2.25, Hunt.boss());
+            check("nine bells stand", Arena.BELLS.size() == 9 && Arena.BELLS.stream().allMatch(b -> p.getWorld().getBlockAt(b[0], b[1], b[2]).getType() == Material.BELL), Arena.BELLS.size());
+            // A boss left over from an interrupted hunt must not stay beside the real one.
+            Boss.spawn(p.getLocation().add(6, 0, 0));
+        });
         shot("30_arena_start");
-        step(60, p -> { p.setGameMode(GameMode.SPECTATOR); p.teleport(new Location(p.getWorld(), 38, 104, 38, 135, 42)); });
+        step(80, p -> { p.setGameMode(GameMode.SPECTATOR); p.teleport(new Location(p.getWorld(), 62, 109, 62, 135, 38)); });
         shot("31_arena_above");
+        step(40, p -> p.teleport(new Location(p.getWorld(), 0.5, 50, 9.5, 0, 4)));
+        shot("33_catacombs");
+        step(40, p -> p.teleport(new Location(p.getWorld(), 0.5, 68, 68.5, 180, 0)));
+        shot("35b_ramp");
+        step(5, p -> {
+            var l = p.getWorld().getEntitiesByClass(Husk.class).stream().filter(h -> Boss.of(h) != null).toList();
+            check("one boss in the arena", l.size() == 1 && Boss.of(l.getFirst()) == Hunt.boss(), l);
+            boss = Hunt.boss();
+            boss.force(-1);
+            boss.h.setAI(false);
+            int[] b = Arena.BELLS.get(0);
+            boss.h.teleport(new Location(p.getWorld(), b[0] + 4.5, b[1] - 1, b[2] + 0.5));
+            p.teleport(new Location(p.getWorld(), b[0] - 5.5, b[1] + 2, b[2] - 5.5, -45, 12));
+        });
+        step(20, p -> {
+            int[] b = Arena.BELLS.get(0);
+            ((org.bukkit.block.Bell) p.getWorld().getBlockAt(b[0], b[1], b[2]).getState()).ring();
+            check("the bell opens the Core", boss.exposed() > 150, boss.exposed());
+        });
+        shot("35c_bell");
         step(5, p -> {
             p.setGameMode(GameMode.SURVIVAL);
+            boss.h.setAI(true);
             var l = p.getWorld().getEntitiesByClass(Husk.class).stream().filter(h -> Boss.of(h) != null).toList();
             check("boss waits there", l.size() == 1, l);
             check("lab stands there", p.getWorld().getEntitiesByClass(ItemDisplay.class).stream().anyMatch(d -> "implant_table".equals(Blocks.at(d.getLocation().getBlock()))), "");
@@ -297,11 +342,22 @@ public final class SelfTest {
         });
         step(240, p -> { });
         step(5, p -> { check("home with the loot", p.getWorld() == home.getWorld() && p.getLocation().distance(home) < 1.5 && p.getInventory().containsAtLeast(Items.byId("warden_core"), 1), p.getLocation()); p.setInvulnerable(false); });
+        step(5, p -> {
+            int lent = 0;
+            for (ItemStack i : p.getInventory().getContents()) if (Hunt.isLent(i)) lent++;
+            check("lent gear is taken back", lent == 0, lent);
+        });
         // One client only, so the hunters' side of a player hunt is played here by a hunter who joins and leaves at once.
         step(5, p -> { Hunt.open(null, 1); Hunt.join(p); });
-        step(140, p -> { });
+        step(400, p -> { });
         step(20, p -> { p.setNoDamageTicks(0); p.setHealth(1); p.damage(1000); check("hunter does not really die", !p.isDead(), p.getHealth()); });
-        step(5, p -> check("fallen hunter goes home", p.getWorld() == home.getWorld(), p.getLocation()));
+        step(20, p -> {
+            check("first death costs a life, not the hunt", Hunt.playing(p) && p.getWorld().getName().equals(Arena.NAME), p.getLocation());
+            p.setNoDamageTicks(0);
+            p.setHealth(1);
+            p.damage(1000);
+        });
+        step(5, p -> check("fallen hunter goes home", p.getWorld() == home.getWorld() && !p.isDead(), p.getLocation()));
 
         // ---- lab
         step(60, p -> {

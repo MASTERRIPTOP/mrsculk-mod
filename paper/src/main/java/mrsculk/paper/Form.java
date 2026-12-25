@@ -267,9 +267,11 @@ final class Form {
         p.removePotionEffect(PotionEffectType.DARKNESS);
         p.removePotionEffect(PotionEffectType.BLINDNESS);
         double max = Fx.max(p);
-        if (p.getHealth() < max) {
+        // Hunted, the body mends slower and not at all in the thick of a fight.
+        boolean hunted = Hunt.isMonster(p);
+        if (p.getHealth() < max && (!hunted || sinceHurt > 100)) {
             boolean onSculk = p.getLocation().subtract(0, 0.2, 0).getBlock().getType() == Material.SCULK;
-            p.heal(exposed > 0 ? 0.5 : onSculk ? 4 : 2);
+            p.heal(exposed > 0 ? 0.5 : (onSculk ? 4 : 2) * (hunted ? 0.5 : 1));
             Fx.puff(Fx.mid(p), Particle.SCULK_CHARGE_POP, 4, 0.4, 0.01);
         }
         if (sinceHurt > 400) core(p, core(p) + 1);
@@ -285,10 +287,19 @@ final class Form {
     // ---- damage and the Core
 
     double adapted(String cause, double damage) {
-        double known = adapt.getOrDefault(cause, 0.0);
-        adapt.put(cause, Math.min(Main.cfg().getDouble("max-adaptation"), known + 0.05));
+        double cap = Main.cfg().getDouble("max-adaptation");
+        if (Hunt.isMonster(p)) cap = Math.min(cap, Main.cfg().getDouble("hunt-max-adaptation"));
+        double known = Math.min(cap, adapt.getOrDefault(cause, 0.0));
+        adapt.put(cause, Math.min(cap, known + 0.05));
         sinceHurt = 0;
         return damage * (1 - known);
+    }
+
+    /** A bell's resonance lays the Core open. */
+    void resonate(int ticks) {
+        exposed = Math.max(exposed, ticks);
+        Fx.sound(p.getLocation(), Sound.ENTITY_WARDEN_TENDRIL_CLICKS, 3, 0.6f);
+        say(p, "<red>Колокол! Ядро открыто!</red>");
     }
 
     static double hunterBonus(Player p, LivingEntity victim) {

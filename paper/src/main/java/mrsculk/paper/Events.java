@@ -60,6 +60,7 @@ final class Events implements Listener {
         if (unstoppable(e) || !(e.getEntity() instanceof LivingEntity v)) return;
         LivingEntity a = attacker(e);
         if (a instanceof Player p && Form.active(p) && v != p) e.setDamage(e.getDamage() * Form.hunterBonus(p, v));
+        if (a instanceof Player p) e.setDamage(e.getDamage() * Hunt.hunterDamage(p, v));
         if (v instanceof Player p && Form.active(p)) {
             Form f = Form.get(p);
             if (f.emerge > 0) e.setCancelled(true);
@@ -126,6 +127,26 @@ final class Events implements Listener {
         }
     }
 
+    @EventHandler(ignoreCancelled = true)
+    void bell(org.bukkit.event.block.BellRingEvent e) {
+        Hunt.bell(e.getBlock());
+    }
+
+    /** Without the pack the tentacles and the boss are plain items, so the player is told why and what to do. */
+    @EventHandler
+    void pack(org.bukkit.event.player.PlayerResourcePackStatusEvent e) {
+        switch (e.getStatus()) {
+            case DECLINED -> e.getPlayer().sendMessage(Main.mm("<yellow>Ресурспак MrSculk_M отклонён: щупальца, босс и предметы будут выглядеть неправильно. "
+                + "В списке серверов выбери этот сервер, «Настроить», «Наборы ресурсов: включены» и зайди снова.</yellow>"));
+            case FAILED_DOWNLOAD, FAILED_RELOAD, INVALID_URL -> {
+                e.getPlayer().sendMessage(Main.mm("<yellow>Ресурспак MrSculk_M не загрузился (" + e.getStatus() + "): щупальца, босс и предметы будут выглядеть неправильно. "
+                    + "Скорее всего, у тебя не открывается ссылка на набор. Скажи админу сервера.</yellow>"));
+                Main.plugin.getLogger().warning("Resource pack " + e.getStatus() + " for " + e.getPlayer().getName() + ": check resource-pack-url in config.yml");
+            }
+            default -> { }
+        }
+    }
+
     @EventHandler
     void totem(EntityResurrectEvent e) {
         if (Main.cfg().getBoolean("block-totems") && Form.active(e.getEntity())) e.setCancelled(true);
@@ -140,6 +161,7 @@ final class Events implements Listener {
             return;
         }
         LivingEntity k = e.getDamageSource().getCausingEntity() instanceof LivingEntity l ? l : v.getKiller();
+        if (v.getType() == org.bukkit.entity.EntityType.CAT && k instanceof Player p) Boss.catKilled(v, p);
         if (k != null && !(k instanceof Player) && Infection.owner(k) != null) k = Bukkit.getPlayer(Infection.owner(k));
         if (k instanceof Player p && p != v && Form.active(p)) {
             Form.addSouls(p, v instanceof Player ? 15 : (int) Math.max(1, Math.round(Fx.max(v) / 10)));

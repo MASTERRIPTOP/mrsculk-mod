@@ -49,6 +49,9 @@ final class Boss {
     private int phase, emerge, exposed, act = -1, actTick, quiet, age, dying = -1;
     private boolean roared;
     private Vector aim = new Vector(0, 0, 1);
+    /** Whoever killed a cat in front of him, and for how long he remembers. */
+    private java.util.UUID grudge;
+    private int grudgeTicks;
 
     private record Spike(Location at, int due) {}
 
@@ -100,6 +103,9 @@ final class Boss {
         if (Bukkit.getCurrentTick() % 40 == 0)
             for (World w : Bukkit.getWorlds())
                 for (Husk h : w.getEntitiesByClass(Husk.class)) if (h.getScoreboardTags().contains(TAG) && of(h) == null) new Boss(h);
+        // The arena holds one boss, the hunt's own. A leftover from an interrupted hunt goes as soon as it wakes.
+        for (Boss b : List.copyOf(ALL.values()))
+            if (b.h.isValid() && b.h.getWorld().getName().equals(Arena.NAME) && !Hunt.owns(b.h)) b.discard();
         for (Boss b : List.copyOf(ALL.values())) {
             if (b.h.isValid()) b.tick();
             else b.gone();
@@ -155,6 +161,8 @@ final class Boss {
         if (age % 90 == 0) noise(Sound.ENTITY_WARDEN_AMBIENT, 3, 0.7f);
         spikes();
         for (int i = 0; i < wait.length; i++) if (wait[i] > 0) wait[i]--;
+        if (grudgeTicks > 0 && --grudgeTicks % 10 == 0 && Bukkit.getPlayer(grudge) instanceof Player g && Fx.playable(g)
+            && g.getWorld() == h.getWorld() && g.getLocation().distance(h.getLocation()) < 72 && h.getTarget() != g) h.setTarget(g);
         LivingEntity t = h.getTarget();
         quiet = t == null ? quiet + 1 : 0;
         if (quiet > 400 && age % 20 == 0) h.heal(10);
@@ -273,6 +281,48 @@ final class Boss {
 
     // ---- attacks
 
+    /** A bell's resonance: the Core lies open and he needs a moment before his next move. */
+    void resonate(int ticks) {
+        if (emerge > 0 || dying >= 0) return;
+        exposed = Math.max(exposed, ticks);
+        for (int i = 0; i < wait.length; i++) wait[i] = Math.max(wait[i], 50);
+        noise(Sound.ENTITY_WARDEN_HURT, 4, 0.6f);
+    }
+
+    int exposed() {
+        return exposed;
+    }
+
+    /** Drops everything and goes for one player. */
+    void provoke(Player who) {
+        grudge = who.getUniqueId();
+        grudgeTicks = 900;
+        h.setTarget(who);
+        wait[LEAP] = wait[SLAM] = wait[PULL] = 0;
+        wait[SONIC] = Math.min(wait[SONIC], 30);
+        noise(Sound.ENTITY_WARDEN_ANGRY, 5, 0.8f);
+    }
+
+    /** He had one soft spot. Killing a cat within his sight makes it personal, and earns the advancement. */
+    static void catKilled(LivingEntity cat, Player killer) {
+        boolean seen = false;
+        for (Boss b : List.copyOf(ALL.values()))
+            if (b.h.isValid() && b.dying < 0 && b.h.getWorld() == cat.getWorld() && b.h.getLocation().distance(cat.getLocation()) < 32) {
+                b.provoke(killer);
+                seen = true;
+            }
+        for (Player m : cat.getWorld().getPlayers())
+            if (m != killer && Form.active(m) && m.getLocation().distance(cat.getLocation()) < 32) {
+                seen = true;
+                killer.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, 600, 0));
+                Form.say(m, "<dark_red>" + killer.getName() + " убил кошку у тебя на глазах. Теперь его видно сквозь стены.</dark_red>");
+            }
+        if (!seen) return;
+        killer.sendMessage(Main.mm("<dark_red>«Кошку?.. Зря.»</dark_red>"));
+        var adv = Bukkit.getAdvancement(Main.key("masochist"));
+        if (adv != null) killer.getAdvancementProgress(adv).awardCriteria("cat");
+    }
+
     private void roar() {
         roared = true;
         save();
@@ -385,7 +435,7 @@ final class Boss {
         }
         String key = e.getCause().name();
         double known = adapt.getOrDefault(key, 0.0);
-        adapt.put(key, Math.min(0.6, known + 0.02));
+        adapt.put(key, Math.min(Hunt.owns(h) ? Main.cfg().getDouble("hunt-max-adaptation") : 0.6, known + 0.02));
         e.setDamage(exposed > 0 ? e.getDamage() * 1.75 : e.getDamage() * (1 - known));
     }
 

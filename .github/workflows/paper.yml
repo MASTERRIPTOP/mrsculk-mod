@@ -43,7 +43,7 @@ jobs:
           tail -5 ../server.log; grep -q 'Done (' ../server.log || { tail -80 ../server.log; exit 1; }
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb xdotool imagemagick libgl1-mesa-dri libglx-mesa0 libegl1 mesa-vulkan-drivers libxkbcommon-x11-0 libxcursor1 libxi6 libxrandr2 libxinerama1 > /dev/null
           pip install -q portablemc 2>&1 | tail -1; pip show portablemc | head -2
-          mkdir -p ~/.minecraft/resourcepacks && cp ../pack/mrsculk-pack-1.zip ~/.minecraft/resourcepacks/p.zip
+          mkdir -p ~/.minecraft/resourcepacks && cp ../pack/mrsculk-pack-2.zip ~/.minecraft/resourcepacks/p.zip
           printf 'renderDistance:6\nmaxFps:30\nonboardAccessibility:false\ntutorialStep:none\nskipMultiplayerWarning:true\npauseOnLostFocus:false\nlang:ru_ru\nguiScale:2\nsoundCategory_master:0.0\nresourcePacks:["vanilla","file/p.zip"]\n' > ~/.minecraft/options.txt
           export DISPLAY=:99; Xvfb :99 -screen 0 1280x720x24 > /dev/null 2>&1 & sleep 2; export DISPLAY=:99
           (LIBGL_ALWAYS_SOFTWARE=1 portablemc --help | head -40; LIBGL_ALWAYS_SOFTWARE=1 timeout 1500 portablemc start --resolution 1280x720 --username MrSculk_M --join-server localhost --join-server-port 25565 26.3 ) > ../client.log 2>&1 &
@@ -58,7 +58,7 @@ jobs:
           import -window root ../shots/99_end.png || true
           tail -60 ../client.log | cut -c1-300
           grep -E 'TOUR|MrSculk|ERROR' ../server.log | head -150 | cut -c1-300
-          grep -q 'TOUR END' ../server.log && ! grep -q 'TOUR FAIL' ../server.log
+          grep -q 'TOUR END' ../server.log && ! grep -q 'TOUR FAIL' ../server.log && [ $(grep -c 'TOUR PASS' ../server.log) -ge 40 ]
       - name: Publish results
         if: always()
         run: |
