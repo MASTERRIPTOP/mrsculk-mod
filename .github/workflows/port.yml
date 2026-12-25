@@ -5,11 +5,18 @@ on:
 permissions:
   contents: write
 jobs:
-  mdk:
+  compile:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - run: |
-          curl -fsSL -o mdk.zip https://maven.minecraftforge.net/net/minecraftforge/forge/26.3-66.1.13/forge-26.3-66.1.13-mdk.zip
-          unzip -q mdk.zip -d mdk && cd mdk && find . -type f | grep -v '^./gradle/wrapper/gradle-wrapper.jar' | head -60
-          for f in build.gradle settings.gradle gradle.properties gradle/wrapper/gradle-wrapper.properties src/main/resources/META-INF/mods.toml src/main/resources/pack.mcmeta; do echo "=====FILE $f"; cat $f; echo; done
-          for f in $(find src -name '*.java'); do echo "=====FILE $f"; cat $f; done
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '25'}
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle263-${{ hashFiles('build.gradle', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle263-
+      - run: chmod +x gradlew && ./gradlew compileJava --console=plain 2>&1 | tee compile.log | tail -400
