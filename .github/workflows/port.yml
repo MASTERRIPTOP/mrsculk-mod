@@ -23,8 +23,8 @@ jobs:
           [ -s probe.txt ] || exit 0
           jar=$(find ~/.gradle -name client.jar -path '*26.3*' | head -1); echo "JAR $jar"
           while read kind cls method; do
-            echo "=====CODE $cls $method"
-            javap -cp $jar -p -c $cls | awk -v m="$method(" 'index($0,m)&&/^  [a-z]/{f=1} f&&/^$/{f=0} f' | head -400
+            echo "=====$kind $cls $method"
+            if [ $kind = list ]; then javap -cp $jar -p $cls | grep -iE "$method"; else javap -cp $jar -p -c $cls | awk -v m="$method(" 'index($0,m)&&/^  [a-z]/{f=1} f&&/^$/{f=0} f' | head -400; fi
           done < probe.txt
   build:
     runs-on: ubuntu-latest

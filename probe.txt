@@ -1,7 +1,3 @@
-code net.minecraft.world.entity.LivingEntity hurtServer
-code net.minecraft.server.level.ServerPlayer hurtServer
-code net.minecraft.world.entity.player.Player hurtServer
-code net.minecraft.world.entity.Entity isTemporarilyInvulnerable
-code net.minecraft.world.entity.Entity setInvulnerableTime
-code net.minecraft.world.entity.Entity isInvulnerableToBase
-code net.minecraft.world.entity.Mob getTarget
+list net.minecraft.world.entity.LivingEntity cooldown|lastHurt
+list net.minecraft.world.entity.Entity cooldown|invulnerab
+code net.minecraft.world.entity.Mob asValidTarget
