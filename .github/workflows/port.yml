@@ -26,11 +26,12 @@ jobs:
           [ -s probe.txt ] || exit 0
           jar=""
           for j in $(find ~/.gradle ~/.m2 . -name '*.jar' -size +20M 2>/dev/null); do if unzip -l $j 2>/dev/null | grep -q 'net/minecraft/client/renderer/entity/EntityRenderer.class'; then jar=$j; break; fi; done
-          echo "JAR $jar"
+          forge=$(find ~/.gradle ~/.m2 . -name 'forge-26.3-*.jar' 2>/dev/null | grep -v sources | head -1)
+          echo "JAR $jar FORGE $forge"; find ~/.gradle ~/.m2 -name '*forge*26.3*.jar' 2>/dev/null | head
           unzip -l $jar | awk '{print $4}' > classes.txt
           while read kind arg; do
             case $kind in
-              find) echo "=====FIND $arg"; grep -E "/$arg(\\$[A-Za-z0-9_]+)?\.class$" classes.txt | head -20;;
-              javap) echo "=====JAVAP $arg"; javap -cp $jar -p $arg 2>&1 | head -${LINES_MAX:-120};;
+              find) echo "=====FIND $arg"; grep -E "/$arg"'([$][A-Za-z0-9_]+)?[.]class$' classes.txt | head -20;;
+              javap) echo "=====JAVAP $arg"; javap -cp $jar:$forge -p $arg 2>&1 | head -${LINES_MAX:-120};;
             esac
           done < probe.txt
