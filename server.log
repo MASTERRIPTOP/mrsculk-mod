@@ -1,0 +1,213 @@
+Downloading mojang_26.3.jar
+Applying patches
+Starting org.bukkit.craftbukkit.Main
+2026-12-25T00:38:16.827525301Z ServerMain WARN Advanced terminal features are not available in this environment
+[00:38:17 INFO]: [bootstrap] Running Java 25 (OpenJDK 64-Bit Server VM 25.0.5.1+2-LTS; Eclipse Adoptium Temurin-25.0.5.1+2) on Linux 7.0.0-1024-azure (amd64)
+[00:38:17 INFO]: [bootstrap] Loading Paper 26.3-278-ver/26.3@3ea487e (2026-12-23T17:38:36Z) for Minecraft 26.3
+[00:38:17 INFO]: [PluginInitializerManager] Initializing plugins...
+[00:38:17 INFO]: [PluginInitializerManager] Initialized 1 plugin
+[00:38:17 INFO]: [PluginInitializerManager] Paper plugins (1):
+ - MrSculk (1.1.0)
+[00:38:21 INFO]: [ca.spottedleaf.dataconverter.minecraft.datatypes.MCTypeRegistry] Initialising converters for DataConverter...
+[00:38:21 INFO]: [com.destroystokyo.paper.profile.PaperServicesDiscoveryService] Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[00:38:22 INFO]: [ca.spottedleaf.dataconverter.minecraft.datatypes.MCTypeRegistry] Finished initialising converters for DataConverter in 700.4ms
+[00:38:22 INFO]: Found new data pack MrSculk/lab, loading it automatically
+[00:38:22 INFO]: Found new data pack paper, loading it automatically
+[00:38:23 INFO]: No existing world data, creating new world
+[00:38:23 ERROR]: No key layers in MapLike[{}]
+[00:38:24 INFO]: Loaded 1867 advancements
+[00:38:25 INFO]: Starting minecraft server version 26.3
+[00:38:25 INFO]: Loading properties
+[00:38:25 INFO]: This server is running Paper version 26.3-278-ver/26.3@3ea487e (2026-12-23T17:38:36Z) (Implementing API version 26.3.build.278-stable)
+[00:38:25 INFO]: [spark] This server bundles the spark profiler. For more information please visit https://docs.papermc.io/paper/profiling
+[00:38:25 INFO]: Server Ping Player Sample Count: 12
+[00:38:25 INFO]: Using 4 threads for Netty based IO
+[00:38:25 INFO]: [MoonriseCommon] Paper is using 1 worker threads, 1 I/O threads
+[00:38:25 INFO]: [ca.spottedleaf.moonrise.common.util.FMA] FMA supported: true (CPU feature flag)
+[00:38:25 INFO]: Default game type: SURVIVAL
+[00:38:25 INFO]: Generating keypair
+[00:38:25 INFO]: Starting Minecraft server on *:25565
+[00:38:25 INFO]: Paper: Using libdeflate (Linux x86_64) compression from Velocity.
+[00:38:25 INFO]: Paper: Using OpenSSL 3.x.x (Linux x86_64) cipher from Velocity.
+[00:38:25 INFO]: [MrSculk] Loading server plugin MrSculk v1.1.0
+[00:38:25 WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[00:38:25 WARN]: The server will make no attempt to authenticate usernames. Beware.
+[00:38:25 WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[00:38:25 WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[00:38:25 INFO]: Preparing level "world"
+[00:38:26 INFO]: Selecting spawn point for level 'minecraft:overworld'...
+[00:38:26 INFO]: Selecting spawn point for level 'minecraft:the_nether'...
+[00:38:27 INFO]: Selecting spawn point for level 'minecraft:the_end'...
+[00:38:27 INFO]: Loading 0 persistent chunks for level 'minecraft:overworld'...
+[00:38:27 INFO]: Preparing spawn area: 100%
+[00:38:27 INFO]: Prepared spawn area in 1862 ms
+[00:38:27 INFO]: Loading 0 persistent chunks for level 'minecraft:the_nether'...
+[00:38:27 INFO]: Preparing spawn area: 100%
+[00:38:27 INFO]: Prepared spawn area in 1051 ms
+[00:38:27 INFO]: Loading 0 persistent chunks for level 'minecraft:the_end'...
+[00:38:27 INFO]: Preparing spawn area: 100%
+[00:38:27 INFO]: Prepared spawn area in 250 ms
+[00:38:27 INFO]: Done preparing level "world" (2.121s)
+[00:38:27 INFO]: [MrSculk] Enabling MrSculk v1.1.0
+[00:38:28 INFO]: [MrSculk] MrSculk 1.1.0 готов. Сервер: Paper 26.3, Java 25.0.5.1. Команда: /mrsculk
+[00:38:28 INFO]: [spark] Starting background profiler...
+[00:38:28 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[00:38:28 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[00:38:28 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[00:38:28 INFO]: Running delayed init tasks
+[00:38:28 INFO]: Done (12.674s)! For help, type "help"
+[00:38:28 INFO]: *************************************************************************************
+[00:38:28 INFO]: This is the first time you're starting this server.
+[00:38:28 INFO]: It's recommended you read our 'Getting Started' documentation for guidance.
+[00:38:28 INFO]: View this and more helpful information here: https://docs.papermc.io/paper/next-steps
+[00:38:28 INFO]: *************************************************************************************
+[00:39:04 INFO]: UUID of player MrSculk_M is 6e12db9e-c4fb-33a9-a3d7-8dbe5deb56a1
+[00:39:07 INFO]: System chat: MrSculk_M joined the game
+[00:39:07 INFO]: MrSculk_M[/127.0.0.1:46128] logged in with entity id 1 at ([minecraft:overworld]6.5, -60.0, -0.5)
+[00:39:17 INFO]: [MrSculk] [STDOUT] TOUR PASS custom block known [implant_table]
+[00:39:17 WARN]: Nag author(s): '[MASTERRIPTOP]' of 'MrSculk v1.1.0' about their usage of System.out/err.print. Please use your plugin's logger instead (JavaPlugin#getLogger).
+[00:39:17 INFO]: System chat: MrSculk_M has made the advancement [Into Fire]
+[00:39:18 INFO]: [MrSculk] [STDOUT] SHOT 01_items_blocks
+[00:39:19 INFO]: [MrSculk] [STDOUT] TOUR PASS implant [40.0]
+[00:39:19 INFO]: [MrSculk] [STDOUT] TOUR PASS health 40 [40.0]
+[00:39:19 INFO]: [MrSculk] [STDOUT] TOUR PASS sculk skin worn [ItemStack{LEATHER_CHESTPLATE x 1, COLORABLE_ARMOR_META:{meta-type=COLORABLE_ARMOR, item-name="Скалк-плоть", lore=[{"text":"Часть тебя","color":"dark_aqua","italic":false}], attribute-modifiers={minecraft:armor=[AttributeModifier{key=mrsculk:skin_chest, operation=ADD_NUMBER, amount=3.0, slot=chest}]}, ItemFlags=[HIDE_ATTRIBUTES, HIDE_UNBREAKABLE], item-model=mrsculk:skin, Unbreakable=true, rarity=UNCOMMON, equippable=CraftEquippableComponent{componentEquippable[slot=CHEST, equipSound=Reference{ResourceKey[minecraft:sound_event / minecraft:item.armor.equip_generic]=SoundEvent[location=minecraft:item.armor.equip_generic, fixedRange=Optional.empty]}, assetId=Optional[ResourceKey[minecraft:equipment_asset / mrsculk:sculk]], cameraOverlay=Optional.empty, allowedEntities=Optional.empty, dispensable=true, swappable=true, damageOnHurt=false, equipOnInteract=false, canBeSheared=false, shearingSound=Reference{ResourceKey[minecraft:sound_event / minecraft:item.shears.snip]=SoundEvent[location=minecraft:item.shears.snip, fixedRange=Optional.empty]}]}, PublicBukkitValues={
+    "mrsculk:id": "skin"
+}}}]
+[00:39:20 INFO]: [MrSculk] [STDOUT] SHOT 02_form_first_person
+[00:39:21 INFO]: [MrSculk] [STDOUT] KEY F5
+[00:39:25 INFO]: [MrSculk] [STDOUT] SHOT 03_form_back
+[00:39:26 INFO]: [MrSculk] [STDOUT] KEY F5
+[00:39:28 INFO]: [MrSculk] [STDOUT] SHOT 04_form_front
+[00:39:30 INFO]: [MrSculk] [STDOUT] SHOT 04b_core_open
+[00:39:31 INFO]: [MrSculk] [STDOUT] KEY F5
+[00:39:33 INFO]: [MrSculk] [STDOUT] TOUR PASS teleport with a rig [Location{world=CraftWorld{key=minecraft:overworld},x=10.5,y=-60.0,z=-0.5,pitch=0.0,yaw=0.0}]
+[00:39:33 INFO]: [MrSculk] [STDOUT] TOUR PASS adaptation [2.4000015258789062 -> 1.4872016906738281]
+[00:39:37 INFO]: [MrSculk] [STDOUT] TOUR PASS regeneration [40.0]
+[00:39:37 INFO]: [MrSculk] [STDOUT] KEY f
+[00:39:41 INFO]: [MrSculk] [STDOUT] TOUR PASS F opens ability mode [0]
+[00:39:42 INFO]: [MrSculk] [STDOUT] SHOT 05_ability_mode
+[00:39:43 INFO]: [MrSculk] [STDOUT] KEY 1
+[00:39:46 INFO]: [MrSculk] [STDOUT] TOUR PASS key 1 lashes [12.128000259399414]
+[00:39:46 INFO]: [MrSculk] [STDOUT] SHOT 06_lash
+[00:39:47 INFO]: System chat: MrSculk_M has made the advancement [Monster Hunter]
+[00:39:47 INFO]: System chat: MrSculk_M has completed the challenge [It Spreads]
+[00:39:47 INFO]: [MrSculk] [STDOUT] TOUR PASS kill gives souls [12]
+[00:39:48 INFO]: [MrSculk] [STDOUT] TOUR PASS sonic boom [1.6399993896484375]
+[00:39:49 INFO]: [MrSculk] [STDOUT] SHOT 07_echo
+[00:39:52 INFO]: [MrSculk] [STDOUT] TOUR PASS soul blade in the real slot [0]
+[00:39:52 INFO]: [MrSculk] [STDOUT] KEY f
+[00:39:56 INFO]: [MrSculk] [STDOUT] TOUR PASS F closes it, blade in hand [0]
+[00:39:56 INFO]: [MrSculk] [STDOUT] SHOT 08_blade
+[00:40:01 INFO]: [MrSculk] [STDOUT] TOUR PASS mass 3 [70.0]
+[00:40:02 INFO]: [MrSculk] [STDOUT] TOUR PASS pig infected []
+[00:40:10 INFO]: [MrSculk] [STDOUT] TOUR PASS ally fights [19.04079246520996 -> 0.0]
+[00:40:10 INFO]: [MrSculk] [STDOUT] TOUR PASS ground corrupts [97]
+[00:40:11 INFO]: [MrSculk] [STDOUT] TOUR PASS rises instead of dying, totem kept [20.0]
+[00:40:18 INFO]: [MrSculk] [STDOUT] TOUR PASS villager flees [5.0 -> 23.436906804229718]
+[00:40:18 INFO]: [MrSculk] [STDOUT] TOUR PASS golem attacks [CraftPlayer{name=MrSculk_M, uuid=6e12db9e-c4fb-33a9-a3d7-8dbe5deb56a1}]
+[00:40:22 INFO]: [MrSculk] [STDOUT] TOUR PASS storm [0.0]
+[00:40:22 INFO]: Ядро MrSculk_M разбито. Наступила тишина.
+[00:40:22 INFO]: System chat: MrSculk_M died
+[00:40:23 INFO]: [MrSculk] [STDOUT] TOUR PASS broken Core kills, totem or not [0.0]
+[00:40:24 INFO]: [MrSculk] [STDOUT] TOUR PASS human again [false ItemStack{AIR x 0}]
+[00:40:26 INFO]: [MrSculk] [STDOUT] SHOT 20_boss_rise
+[00:40:28 INFO]: [MrSculk] [STDOUT] TOUR PASS boss climbs out [0]
+[00:40:28 INFO]: [MrSculk] [STDOUT] SHOT 21_boss_roar
+[00:40:31 INFO]: [MrSculk] [STDOUT] SHOT 22_boss_idle
+[00:40:33 INFO]: [MrSculk] [STDOUT] SHOT 23_boss_slam
+[00:40:35 INFO]: [MrSculk] [STDOUT] SHOT 24_boss_sonic
+[00:40:39 INFO]: [MrSculk] [STDOUT] SHOT 25_boss_storm
+[00:40:43 INFO]: [MrSculk] [STDOUT] TOUR PASS first life [1 400.0]
+[00:40:43 INFO]: [MrSculk] [STDOUT] TOUR PASS safe underground [400.0]
+[00:40:43 INFO]: [MrSculk] [STDOUT] TOUR PASS second life [200.0]
+[00:40:45 INFO]: [MrSculk] [STDOUT] TOUR PASS boss falls []
+[00:40:46 INFO]: [MrSculk] [STDOUT] SHOT 26_boss_kneel
+[00:40:51 INFO]: [MrSculk] [STDOUT] TOUR PASS boss gone, Core dropped [false]
+[00:40:59 INFO]: System chat: MrSculk_M was slain by Husk
+[00:41:02 INFO]: [MrSculk] [STDOUT] TOUR PASS boss fights on his own [0.0]
+[00:41:02 INFO]: [MrSculk] [STDOUT] TOUR PASS boss faces his prey [4.707426503752913]
+[00:41:05 INFO]: [MrSculk] [STDOUT] TOUR PASS shotgun hurts what stands in front [0.31999969482421875]
+[00:41:05 INFO]: [MrSculk] [STDOUT] TOUR PASS shotgun can be handed out []
+[00:41:05 INFO]: System chat: MrSculk_M has completed the challenge [Мазохист]
+[00:41:05 INFO]: [MrSculk] [STDOUT] TOUR PASS the cat is avenged [true target CraftPlayer{name=MrSculk_M, uuid=6e12db9e-c4fb-33a9-a3d7-8dbe5deb56a1}]
+[00:41:07 INFO]: [MrSculk] [STDOUT] SHOT 36_masochist
+[00:41:09 INFO]: Охота на MrSculk_M! Сбор: 1 сек. [ВСТУПИТЬ]
+[00:41:09 INFO]: [MrSculk] [STDOUT] TOUR PASS lobby opens []
+[00:41:09 INFO]: MrSculk_M идёт на охоту (охотников: 1)
+[00:41:10 INFO]: Из глубины поднимается мёртвый город...
+[00:41:10 INFO]: Selecting spawn point for level 'minecraft:mrsculk_hunt'...
+[00:41:12 INFO]: Loading 0 persistent chunks for level 'minecraft:mrsculk_hunt'...
+[00:41:12 INFO]: Preparing spawn area: 100%
+[00:41:12 INFO]: Prepared spawn area in 2456 ms
+[00:41:17 INFO]: System chat: MrSculk_M has made the advancement [Suit Up]
+[00:41:35 INFO]: [MrSculk] [STDOUT] TOUR PASS hunter in the arena [Location{world=CraftWorld{key=minecraft:mrsculk_hunt},x=-1.5,y=64.0,z=72.5,pitch=0.0,yaw=-180.0}]
+[00:41:35 INFO]: [MrSculk] [STDOUT] TOUR PASS hunter is given gear [11]
+[00:41:35 INFO]: [MrSculk] [STDOUT] TOUR PASS a lone hunter hits harder [mrsculk.paper.Boss@6d8d947f]
+[00:41:35 INFO]: [MrSculk] [STDOUT] TOUR PASS nine bells stand [9]
+[00:41:36 INFO]: [MrSculk] [STDOUT] SHOT 30_arena_start
+[00:41:41 INFO]: [MrSculk] [STDOUT] SHOT 31_arena_above
+[00:41:44 INFO]: [MrSculk] [STDOUT] SHOT 33_catacombs
+[00:41:48 INFO]: [MrSculk] [STDOUT] SHOT 35b_ramp
+[00:41:49 INFO]: [MrSculk] [STDOUT] TOUR PASS one boss in the arena [[CraftHusk{uuid=0a18852d-d3ee-439e-a20c-a7584b543a00}]]
+[00:41:49 INFO]: [MrSculk] [STDOUT] TOUR PASS the bell opens the Core [200]
+[00:41:50 INFO]: [MrSculk] [STDOUT] SHOT 35c_bell
+[00:41:51 INFO]: [MrSculk] [STDOUT] TOUR PASS boss waits there [[CraftHusk{uuid=0a18852d-d3ee-439e-a20c-a7584b543a00}]]
+[00:41:51 INFO]: [MrSculk] [STDOUT] TOUR PASS lab stands there []
+[00:41:51 INFO]: [MrSculk] [STDOUT] TOUR PASS arena boss falls [2]
+[00:42:01 INFO]: Охотники победили: Ядро разбито
+[00:42:01 INFO]: System chat: MrSculk_M has made the advancement [Diamonds!]
+[00:42:04 INFO]: [MrSculk] [STDOUT] TOUR PASS home with the loot [Location{world=CraftWorld{key=minecraft:overworld},x=-1.5,y=-60.0,z=3.5738649792355557,pitch=0.0,yaw=0.0}]
+[00:42:04 INFO]: [MrSculk] [STDOUT] TOUR PASS lent gear is taken back [0]
+[00:42:04 INFO]: Охота на MrSculk_M! Сбор: 1 сек. [ВСТУПИТЬ]
+[00:42:04 INFO]: MrSculk_M идёт на охоту (охотников: 1)
+[00:42:05 INFO]: Из глубины поднимается мёртвый город...
+[00:42:25 INFO]: MrSculk_M падает, но встаёт снова. Жизней осталось: 1
+[00:42:25 INFO]: [MrSculk] [STDOUT] TOUR PASS hunter does not really die [20.0]
+[00:42:26 INFO]: [MrSculk] [STDOUT] TOUR PASS first death costs a life, not the hunt [Location{world=CraftWorld{key=minecraft:mrsculk_hunt},x=0.5,y=64.0,z=72.5,pitch=0.0,yaw=-180.0}]
+[00:42:26 INFO]: MrSculk_M выбывает. Осталось охотников: 0
+[00:42:26 INFO]: Монстр победил: город снова молчит
+[00:42:27 INFO]: [MrSculk] [STDOUT] TOUR PASS fallen hunter goes home [Location{world=CraftWorld{key=minecraft:overworld},x=-1.5,y=-60.0,z=3.5738649792355557,pitch=0.0,yaw=0.0}]
+[00:42:27 INFO]: System chat: Generated structure "mrsculk:lab" at 28, -60, 3
+[00:42:30 INFO]: [MrSculk] [STDOUT] TOUR PASS lab generates with its table [Optional[CraftItemDisplay{uuid=31c862e7-dfde-4b16-a84c-b35121b08b08}]]
+[00:42:30 INFO]: [MrSculk] [STDOUT] TOUR PASS lab chests hold a Core and four journals [1 4]
+[00:42:33 INFO]: [MrSculk] [STDOUT] SHOT 40_lab
+[00:42:35 INFO]: [MrSculk] [STDOUT] TOUR END
+[00:42:36 INFO]: Stopping server
+[00:42:36 INFO]: [MrSculk] Disabling MrSculk v1.1.0
+[00:42:36 INFO]: Saving players
+[00:42:36 INFO]: MrSculk_M lost connection: Disconnected
+[00:42:36 INFO]: System chat: MrSculk_M left the game
+[00:42:36 INFO]: Saving worlds
+[00:42:36 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[00:42:36 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:overworld'
+[00:42:36 INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:overworld'
+[00:42:36 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:overworld'
+[00:42:36 INFO]: [ChunkHolderManager] Saved 472 block chunks, 472 entity chunks, 1 poi chunks in world 'minecraft:overworld' in 0.21s
+[00:42:36 INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:overworld'
+[00:42:36 INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:overworld'
+[00:42:36 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[00:42:36 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:the_nether'
+[00:42:36 INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:the_nether'
+[00:42:36 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:the_nether'
+[00:42:36 INFO]: [ChunkHolderManager] Saved 0 block chunks, 0 entity chunks, 0 poi chunks in world 'minecraft:the_nether' in 0.00s
+[00:42:36 INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:the_nether'
+[00:42:36 INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:the_nether'
+[00:42:36 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[00:42:36 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:the_end'
+[00:42:36 INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:the_end'
+[00:42:36 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:the_end'
+[00:42:36 INFO]: [ChunkHolderManager] Saved 0 block chunks, 0 entity chunks, 0 poi chunks in world 'minecraft:the_end' in 0.00s
+[00:42:36 INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:the_end'
+[00:42:36 INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:the_end'
+[00:42:36 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:mrsculk_hunt
+[00:42:36 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:mrsculk_hunt'
+[00:42:36 INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:mrsculk_hunt'
+[00:42:36 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:mrsculk_hunt'
+[00:42:37 INFO]: [ChunkHolderManager] Saved 1571 block chunks, 611 entity chunks, 7 poi chunks in world 'minecraft:mrsculk_hunt' in 0.90s
+[00:42:37 INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:mrsculk_hunt'
+[00:42:37 INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:mrsculk_hunt'
+[00:42:37 INFO]: Waiting for all RegionFile I/O tasks to complete...
+[00:42:37 INFO]: All RegionFile I/O tasks to complete
+[00:42:37 INFO]: [MoonriseCommon] Awaiting termination of worker pool for up to 60s...
+[00:42:37 INFO]: [MoonriseCommon] Awaiting termination of I/O pool for up to 60s...
+STOPPED

@@ -1,0 +1,230 @@
+Command line utility for launching Minecraft quickly and reliably with included support for Mojang
+versions and popular mod loaders
+
+Usage: portablemc [OPTIONS] <COMMAND>
+
+Commands:
+  start   Start the game
+  search  Search for versions
+  auth    Manage the authentication sessions
+
+Options:
+      --main-dir <PATH>
+          Set the directory where versions, libraries, assets, JVM and where the game's run.
+          
+          If left unspecified, this argument defaults to the standard Minecraft directory for your
+          system: in '%USERPROFILE%/AppData/Roaming' on Windows, '$HOME/Library/Application
+          Support/minecraft' on macOS and '$HOME/.minecraft' on other systems. If the launcher fails
+          to find the default directory then it will abort any command exit with a failure telling
+          you to specify it.
+          
+          This argument might not always be used by a command, you can specify it through
+          environment variables if more practical.
+          
+          [env: PMC_MAIN_DIR=]
+
+      --msa-azure-app-id <APP_ID>
+          Change the default Azure application ID used by the launcher.
+          
+          The Azure application ID is used for interacting with the Microsoft authentication API
+          used for authentication of Minecraft accounts. When not specified, the default (and
+          hidden) launcher's application ID is used.
+          
+          [env: PMC_MSA_AZURE_APP_ID=]
+
+      --msa-db-file <PATH>
+          Path to the Microsoft Authentication database for caching session tokens.
+          
+          When unspecified, this argument is derived from the '--main-dir' path:
+          '<main-dir>/portablemc_msa.json'. This file uses a JSON human-readable format.
+          
+126.5 kB/s 100.0% (0/1)252.7 kB/s 100.0% (0/1)377.9 kB/s 100.0% (0/1)503.7 kB/s 100.0% (0/1)629.0 kB/s 100.0% (0/1)752.3 kB/s 100.0% (0/1)877.3 kB/s 100.0% (0/1)1.0 MB/s 100.0% (0/1)1.1 MB/s 100.0% (0/1)1.3 MB/s 100.0% (0/1)1.4 MB/s 100.0% (0/1)1.5 MB/s 100.0% (0/1)1.6 MB/s 100.0% (0/1)1.7 MB/s 100.0% (0/1)1.9 MB/s 100.0% (0/1)2.0 MB/s 100.0% (0/1)2.1 MB/s 100.0% (0/1)2.2 MB/s 100.0% (0/1)2.4 MB/s 100.0% (0/1)2.5 MB/s 100.0% (0/1)2.6 MB/s 100.0% (0/1)2.7 MB/s 100.0% (0/1)2.9 MB/s 100.0% (0/1)3.0 MB/s 100.0% (0/1)3.1 MB/s 100.0% (0/1)3.2 MB/s 100.0% (0/1)3.4 MB/s 100.0% (0/1)3.5 MB/s 100.0% (0/1)3.6 MB/s 100.0% (0/1)3.7 MB/s 100.0% (0/1)3.8 MB/s 100.0% (0/1)4.0 MB/s 100.0% (0/1)4.1 MB/s 100.0% (0/1)4.2 MB/s 100.0% (0/1)4.3 MB/s 100.0% (0/1)4.3 MB/s 283 kB (1)[  ..  ] Loading version 26.3 -- 4.3 MB/s 283 kB (1)[  OK  ] Loaded version 26.3 -- 4.3 MB/s 283 kB (1)
+[  ..  ] Loading client[  OK  ] Loaded client
+[  ..  ] Loading libraries[  ..  ] Loaded 66 libraries, now verifying[  OK  ] Loaded and verified 66+0 libraries
+[  ..  ] Loading logger client-1.21.2.xml[  OK  ] Loaded logger client-1.21.2.xml
+[  ..  ] Loading assets 34[  ..  ] Loaded 5149 assets 34[  OK  ] Loaded and verified 5149 assets 34
+[  ..  ] Loading JVM (major version 25)[  OK  ] Loaded JVM (25.0.5.1)
+[  ..  ] Launching...[  OK  ] Launched
+[00:38:52] [Datafixer Bootstrap #0] [INFO] 307 Datafixer optimizations took 551 milliseconds
+[00:38:57] [Render thread] [INFO] Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[00:38:57] [Render thread] [INFO] Setting user: MrSculk_M
+[00:38:57] [Render thread] [INFO] Backend library: LWJGL version 3.4.3+4
+[00:38:57] [Render thread] [INFO] SDL [SYSTEM]: App name: Minecraft
+[00:38:57] [Render thread] [INFO] SDL [SYSTEM]: App version: 26.3
+[00:38:57] [Render thread] [INFO] SDL [SYSTEM]: App ID: com.mojang.minecraft
+[00:38:57] [Render thread] [INFO] SDL [SYSTEM]: SDL revision: SDL-3.4.14--128-NOTFOUND
+[00:38:58] [Render thread] [ERROR] com.mojang.renderpearl.api.device.BackendCreationException: Failed to create window for OpenGL context: Couldn't find matching GLX visual
+	at com.mojang.renderpearl.backend.opengl.GlDevice.<init>(GlDevice.java:83)
+	at com.mojang.renderpearl.backend.opengl.GlBackend.createDevice(GlBackend.java:68)
+	at net.minecraft.client.Minecraft.<init>(Minecraft.java:533)
+	at net.minecraft.client.main.Main.main(Main.java:278)
+[00:38:58] [Render thread] [INFO] Enabling optional FeatureSet [EXT MultiDraw]
+[00:38:58] [Render thread] [INFO] Enabling optional FeatureSet [Calibrated Timestamps]
+[00:38:58] [Render thread] [INFO] Optional FeatureSet [NV Diagnostic Checkpoint] not supported
+[00:38:58] [Render thread] [INFO] Optional FeatureSet [AMD Buffer Marker] not supported
+[00:38:58] [Render thread] [INFO] Enabling optional FeatureSet [Wireframe]
+[00:38:58] [Download-2] [ERROR] com.mojang.authlib.exceptions.InvalidCredentialsException: Status: 401
+	at com.mojang.authlib.exceptions.MinecraftClientHttpException.toAuthenticationException(MinecraftClientHttpException.java:70)
+	at com.mojang.authlib.services.MinecraftServicesUserApiService.fetchProperties(MinecraftServicesUserApiService.java:168)
+	at net.minecraft.client.Minecraft.lambda$new$1(Minecraft.java:451)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+Caused by: MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=ErrorResponse[path=/player/attributes, error=null, errorMessage=null, details=null]]
+	at com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)
+	at com.mojang.authlib.minecraft.client.MinecraftClient.readServiceResponse(MinecraftClient.java:147)
+	at com.mojang.authlib.minecraft.client.MinecraftClient.getWithEtag(MinecraftClient.java:81)
+	at com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:65)
+	at com.mojang.authlib.services.MinecraftServicesUserApiService.fetchProperties(MinecraftServicesUserApiService.java:118)
+	... 5 more
+[00:38:58] [Render thread] [INFO] Using graphics backend Vulkan, using drivers: 1.4.354 llvmpipe Mesa 26.2.4-1ubuntu1~26.04.1 (LLVM 22.1.2)
+[00:38:58] [Render thread] [INFO] Using graphics device: llvmpipe (LLVM 22.1.2, 256 bits) (0x10005)
+[00:38:58] [Render thread] [INFO] Using graphics device extensions: VK_EXT_calibrated_timestamps (D), VK_KHR_synchronization2 (D), VK_EXT_multi_draw (D), VK_EXT_vertex_attribute_divisor (D), VK_KHR_swapchain (D), VK_KHR_surface (I), VK_KHR_push_descriptor (D), VK_KHR_xlib_surface (I), VK_EXT_debug_utils (I), VK_KHR_dynamic_rendering (D)
+[00:38:58] [Render thread] [INFO] Created window using SDL video driver: x11
+[00:38:58] [Render thread] [ERROR] com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
+	at com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:82)
+	at com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:19)
+	at com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41)
+	at net.minecraft.client.GameNarrator.<init>(GameNarrator.java:20)
+	at net.minecraft.client.Minecraft.<init>(Minecraft.java:740)
+	at net.minecraft.client.main.Main.main(Main.java:278)
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+libflite.so: cannot open shared object file: No such file or directory
+libflite.so: cannot open shared object file: No such file or directory
+Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/.minecraft/libraries/at/yawk/lz4/lz4-java/1.10.1/lz4-java-1.10.1.jar:/home/runner/.minecraft/libraries/com/azure/azure-json/1.4.0/azure-json-1.4.0.jar:/home/runner/.minecraft/libraries/com/github/oshi/oshi-core/6.9.0/oshi-core-6.9.0.jar:/home/runner/.minecraft/libraries/com/google/code/gson/gson/2.14.0/gson-2.14.0.jar:/home/runner/.minecraft/libraries/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/runner/.minecraft/libraries/com/google/guava/guava/33.6.0-jre/guava-33.6.0-jre.jar:/home/runner/.minecraft/libraries/com/ibm/icu/icu4j/78.3/icu4j-78.3.jar:/home/runner/.minecraft/libraries/com/microsoft/azure/msal4j/1.24.1/msal4j-1.24.1.jar:/home/runner/.minecraft/libraries/com/mojang/authlib/10.0.77/authlib-10.0.77.jar:/home/runner/.minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:/home/runner/.minecraft/libraries/com/mojang/brigadier/1.3.11/brigadier-1.3.11.jar:/home/runner/.minecraft/libraries/com/mojang/datafixerupper/10.0.21/datafixerupper-10.0.21.jar:/home/runner/.minecraft/libraries/com/mojang/jtracy/1.14.38/jtracy-1.14.38.jar:/home/runner/.minecraft/libraries/com/mojang/jtracy/1.14.38/jtracy-1.14.38-natives-linux.jar:/home/runner/.minecraft/libraries/com/mojang/logging/1.7.12/logging-1.7.12.jar:/home/runner/.minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:/home/runner/.minecraft/libraries/com/mojang/text2speech/1.19.12/text2speech-1.19.12.jar:/home/runner/.minecraft/libraries/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar:/home/runner/.minecraft/libraries/commons-io/commons-io/2.20.0/commons-io-2.20.0.jar:/home/runner/.minecraft/libraries/io/netty/netty-buffer/4.2.16.Final/netty-buffer-4.2.16.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-codec-base/4.2.16.Final/netty-codec-base-4.2.16.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-codec-compression/4.2.16.Final/netty-codec-compression-4.2.16.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-codec-http/4.2.16.Final/netty-codec-http-4.2.16.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-common/4.2.16.Final/netty-common-4.2.16.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-handler/4.2.16.Final/netty-handler-4.2.16.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-resolver/4.2.16.Final/netty-resolver-4.2.16.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport-classes-epoll/4.2.16.Final/netty-transport-classes-epoll-4.2.16.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport-classes-kqueue/4.2.16.Final/netty-transport-classes-kqueue-4.2.16.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport-native-epoll/4.2.16.Final/netty-transport-native-epoll-4.2.16.Final-linux-aarch_64.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport-native-epoll/4.2.16.Final/netty-transport-native-epoll-4.2.16.Final-linux-x86_64.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport-native-unix-common/4.2.16.Final/netty-transport-native-unix-common-4.2.16.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport/4.2.16.Final/netty-transport-4.2.16.Final.jar:/home/runner/.minecraft/libraries/it/unimi/dsi/fastutil/8.5.18/fastutil-8.5.18.jar:/home/runner/.minecraft/libraries/net/java/dev/jna/jna-platform/5.17.0/jna-platform-5.17.0.jar:/home/runner/.minecraft/libraries/net/java/dev/jna/jna/5.17.0/jna-5.17.0.jar:/home/runner/.minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/runner/.minecraft/libraries/org/apache/commons/commons-compress/1.28.0/commons-compress-1.28.0.jar:/home/runner/.minecraft/libraries/org/apache/commons/commons-lang3/3.20.0/commons-lang3-3.20.0.jar:/home/runner/.minecraft/libraries/org/apache/logging/log4j/log4j-api/2.26.0/log4j-api-2.26.0.jar:/home/runner/.minecraft/libraries/org/apache/logging/log4j/log4j-core/2.26.0/log4j-core-2.26.0.jar:/home/runner/.minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.26.0/log4j-slf4j2-impl-2.26.0.jar:/home/runner/.minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:/home/runner/.minecraft/libraries/org/joml/joml/1.10.9/joml-1.10.9.jar:/home/runner/.minecraft/libraries/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-freetype/3.4.3-mojang-2.15.0/lwjgl-freetype-3.4.3-mojang-2.15.0.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-freetype/3.4.3-mojang-2.15.0/lwjgl-freetype-3.4.3-mojang-2.15.0-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.4.3/lwjgl-jemalloc-3.4.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.4.3/lwjgl-jemalloc-3.4.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-openal/3.4.3/lwjgl-openal-3.4.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-openal/3.4.3/lwjgl-openal-3.4.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-opengl/3.4.3/lwjgl-opengl-3.4.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-opengl/3.4.3/lwjgl-opengl-3.4.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-sdl/3.4.3/lwjgl-sdl-3.4.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-sdl/3.4.3/lwjgl-sdl-3.4.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-shaderc/3.4.3/lwjgl-shaderc-3.4.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-shaderc/3.4.3/lwjgl-shaderc-3.4.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-spvc/3.4.3/lwjgl-spvc-3.4.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-spvc/3.4.3/lwjgl-spvc-3.4.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-stb/3.4.3/lwjgl-stb-3.4.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-stb/3.4.3/lwjgl-stb-3.4.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-vma/3.4.3/lwjgl-vma-3.4.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-vma/3.4.3/lwjgl-vma-3.4.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-vulkan/3.4.3/lwjgl-vulkan-3.4.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar:/home/runner/.minecraft/versions/26.3/26.3.jar)
+	at com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:325)
+	at com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481)
+	at com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423)
+	at com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:80)
+	... 5 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at com.sun.jna.Native.open(Native Method)
+		at com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:213)
+		... 8 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at com.sun.jna.Native.open(Native Method)
+		at com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:226)
+		... 8 more
+	Suppressed: java.io.IOException: Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/.minecraft/libraries/at/yawk/lz4/lz4-java/1.10.1/lz4-java-1.10.1.jar:/home/runner/.minecraft/libraries/com/azure/azure-json/1.4.0/azure-json-1.4.0.jar:/home/runner/.minecraft/libraries/com/github/oshi/oshi-core/6.9.0/oshi-core-6.9.0.jar:/home/runner/.minecraft/libraries/com/google/code/gson/gson/2.14.0/gson-2.14.0.jar:/home/runner/.minecraft/libraries/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/runner/.minecraft/libraries/com/google/guava/guava/33.6.0-jre/guava-33.6.0-jre.jar:/home/runner/.minecraft/libraries/com/ibm/icu/icu4j/78.3/icu4j-78.3.jar:/home/runner/.minecraft/libraries/com/microsoft/azure/msal4j/1.24.1/msal4j-1.24.1.jar:/home/runner/.minecraft/libraries/com/mojang/authlib/10.0.77/authlib-10.0.77.jar:/home/runner/.minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:/home/runner/.minecraft/libraries/com/mojang/brigadier/1.3.11/brigadier-1.3.11.jar:/home/runner/.minecraft/libraries/com/mojang/datafixerupper/10.0.21/datafixerupper-10.0.21.jar:/home/runner/.minecraft/libraries/com/mojang/jtracy/1.14.38/jtracy-1.14.38.jar:/home/runner/.minecraft/libraries/com/mojang/jtracy/1.14.38/jtracy-1.14.38-natives-linux.jar:/home/runner/.minecraft/libraries/com/mojang/logging/1.7.12/logging-1.7.12.jar:/home/runner/.minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:/home/runner/.minecraft/libraries/com/mojang/text2speech/1.19.12/text2speech-1.19.12.jar:/home/runner/.minecraft/libraries/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar:/home/runner/.minecraft/libraries/commons-io/commons-io/2.20.0/commons-io-2.20.0.jar:/home/runner/.minecraft/libraries/io/netty/netty-buffer/4.2.16.Final/netty-buffer-4.2.16.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-codec-base/4.2.16.Final/netty-codec-base-4.2.16.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-codec-compression/4.2.16.Final/netty-codec-compression-4.2.16.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-codec-http/4.2.16.Final/netty-codec-http-4.2.16.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-common/4.2.16.Final/netty-common-4.2.16.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-handler/4.2.16.Final/netty-handler-4.2.16.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-resolver/4.2.16.Final/netty-resolver-4.2.16.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport-classes-epoll/4.2.16.Final/netty-transport-classes-epoll-4.2.16.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport-classes-kqueue/4.2.16.Final/netty-transport-classes-kqueue-4.2.16.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport-native-epoll/4.2.16.Final/netty-transport-native-epoll-4.2.16.Final-linux-aarch_64.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport-native-epoll/4.2.16.Final/netty-transport-native-epoll-4.2.16.Final-linux-x86_64.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport-native-unix-common/4.2.16.Final/netty-transport-native-unix-common-4.2.16.Final.jar:/home/runner/.minecraft/libraries/io/netty/netty-transport/4.2.16.Final/netty-transport-4.2.16.Final.jar:/home/runner/.minecraft/libraries/it/unimi/dsi/fastutil/8.5.18/fastutil-8.5.18.jar:/home/runner/.minecraft/libraries/net/java/dev/jna/jna-platform/5.17.0/jna-platform-5.17.0.jar:/home/runner/.minecraft/libraries/net/java/dev/jna/jna/5.17.0/jna-5.17.0.jar:/home/runner/.minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/runner/.minecraft/libraries/org/apache/commons/commons-compress/1.28.0/commons-compress-1.28.0.jar:/home/runner/.minecraft/libraries/org/apache/commons/commons-lang3/3.20.0/commons-lang3-3.20.0.jar:/home/runner/.minecraft/libraries/org/apache/logging/log4j/log4j-api/2.26.0/log4j-api-2.26.0.jar:/home/runner/.minecraft/libraries/org/apache/logging/log4j/log4j-core/2.26.0/log4j-core-2.26.0.jar:/home/runner/.minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.26.0/log4j-slf4j2-impl-2.26.0.jar:/home/runner/.minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:/home/runner/.minecraft/libraries/org/joml/joml/1.10.9/joml-1.10.9.jar:/home/runner/.minecraft/libraries/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-freetype/3.4.3-mojang-2.15.0/lwjgl-freetype-3.4.3-mojang-2.15.0.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-freetype/3.4.3-mojang-2.15.0/lwjgl-freetype-3.4.3-mojang-2.15.0-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.4.3/lwjgl-jemalloc-3.4.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.4.3/lwjgl-jemalloc-3.4.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-openal/3.4.3/lwjgl-openal-3.4.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-openal/3.4.3/lwjgl-openal-3.4.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-opengl/3.4.3/lwjgl-opengl-3.4.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-opengl/3.4.3/lwjgl-opengl-3.4.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-sdl/3.4.3/lwjgl-sdl-3.4.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-sdl/3.4.3/lwjgl-sdl-3.4.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-shaderc/3.4.3/lwjgl-shaderc-3.4.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-shaderc/3.4.3/lwjgl-shaderc-3.4.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-spvc/3.4.3/lwjgl-spvc-3.4.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-spvc/3.4.3/lwjgl-spvc-3.4.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-stb/3.4.3/lwjgl-stb-3.4.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-stb/3.4.3/lwjgl-stb-3.4.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-vma/3.4.3/lwjgl-vma-3.4.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-vma/3.4.3/lwjgl-vma-3.4.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl-vulkan/3.4.3/lwjgl-vulkan-3.4.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3.jar:/home/runner/.minecraft/libraries/org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3-natives-linux.jar:/home/runner/.minecraft/libraries/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar:/home/runner/.minecraft/versions/26.3/26.3.jar)
+		at com.sun.jna.Native.extractFromResourcePath(Native.java:1141)
+		at com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:297)
+		... 8 more
+[00:38:58] [Render thread] [INFO] Reloading ResourceManager: vanilla, vanilla, file/p.zip
+[00:38:59] [Download-1] [INFO] Could not authorize you against Realms server: javax.ws.rs.BadRequestException: Invalid session
+[00:38:59] [Download-1] [ERROR] com.mojang.realmsclient.exception.RealmsServiceException: Realms authentication error with message 'javax.ws.rs.BadRequestException: Invalid session'
+	at com.mojang.realmsclient.client.RealmsClient.execute(RealmsClient.java:625)
+	at com.mojang.realmsclient.client.RealmsClient.fetchFeatureFlags(RealmsClient.java:204)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+[00:38:59] [Worker-Main-1] [INFO] Found unifont_all_no_pua-17.0.01.hex, loading
+[00:38:59] [Worker-Main-2] [INFO] Found unifont_pua-17.0.01.hex, loading
+[00:38:59] [Worker-Main-1] [INFO] Found unifont_jp_patch-17.0.01.hex, loading
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+[00:39:02] [Render thread] [ERROR] java.lang.IllegalStateException: Failed to open OpenAL device
+	at com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:274)
+	at com.mojang.blaze3d.audio.Library.init(Library.java:149)
+	at net.minecraft.client.sounds.SoundEngine.loadLibrary(SoundEngine.java:121)
+	at net.minecraft.client.sounds.SoundEngine.reload(SoundEngine.java:110)
+	at net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:122)
+	at net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:41)
+	at net.minecraft.server.packs.resources.SimplePreparableReloadListener.lambda$reload$1(SimplePreparableReloadListener.java:15)
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:739)
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:503)
+	at net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$prepareTasks$3(SimpleReloadInstance.java:59)
+	at net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:173)
+	at net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23)
+	at net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:147)
+	at net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:127)
+	at net.minecraft.client.Minecraft.runTick(Minecraft.java:1240)
+	at net.minecraft.client.Minecraft.run(Minecraft.java:967)
+	at net.minecraft.client.main.Main.main(Main.java:292)
+[00:39:02] [Render thread] [INFO] Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[00:39:02] [Render thread] [INFO] Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[00:39:02] [Render thread] [INFO] Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[00:39:02] [Render thread] [INFO] Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[00:39:02] [Render thread] [INFO] Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[00:39:02] [Render thread] [INFO] Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[00:39:02] [Render thread] [INFO] Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[00:39:02] [Render thread] [INFO] Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
+[00:39:02] [Render thread] [INFO] Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[00:39:02] [Render thread] [INFO] Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[00:39:02] [Render thread] [INFO] Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[00:39:02] [Render thread] [INFO] Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[00:39:03] [Render thread] [INFO] Connecting to localhost, 25565
+[00:39:07] [Render thread] [INFO] [System] [CHAT] MrSculk_M присоединился к игре
+[00:39:07] [Render thread] [INFO] Loaded 2 advancements
+[00:39:07] [Render thread] [WARN] Requested post effect does not exist: minecraft:end_of_frame
+[00:39:07] [Render thread] [INFO] Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[00:39:08] [Render thread] [INFO] Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[00:39:10] [Render thread] [INFO] Resizing Chunk Sections Command Buffer, capacity limit of 2 reached during a single frame. New capacity will be 8.
+[00:39:10] [Render thread] [INFO] Resizing Chunk Sections Instanced, capacity limit of 2 reached during a single frame. New capacity will be 8.
+[00:39:11] [Render thread] [INFO] Resizing Chunk Sections Command Buffer, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[00:39:11] [Render thread] [INFO] Resizing Chunk Sections Instanced, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[00:39:11] [Render thread] [INFO] Resizing Chunk Sections Command Buffer, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[00:39:11] [Render thread] [INFO] Resizing Chunk Sections Instanced, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[00:39:11] [Render thread] [INFO] Resizing Chunk Sections Command Buffer, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[00:39:11] [Render thread] [INFO] Resizing Chunk Sections Instanced, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[00:39:17] [Render thread] [INFO] [System] [CHAT] MrSculk_M получил достижение «[В полымя]»
+[00:39:17] [Render thread] [INFO] Loaded 11 advancements
+[00:39:19] [Render thread] [INFO] [System] [CHAT] Сердце остановилось. Вместо него бьётся Ядро. Ты больше не человек.
+[00:39:19] [Render thread] [INFO] [System] [CHAT] Нажми F, чтобы открыть способности, и цифры 1-7. Shift+F меняет руки как обычно.
+[00:39:19] [Render thread] [INFO] Loaded 15 advancements
+[00:39:21] [Render thread] [INFO] Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[00:39:27] [Render thread] [INFO] Resizing Chunk Sections Command Buffer, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[00:39:27] [Render thread] [INFO] Resizing Chunk Sections Instanced, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[00:39:47] [Render thread] [INFO] [System] [CHAT] MrSculk_M получил достижение «[Охотник на монстров]»
+[00:39:47] [Render thread] [INFO] [System] [CHAT] MrSculk_M завершил испытание «[Оно живое]»
+[00:39:47] [Render thread] [INFO] Loaded 57 advancements
+[00:39:48] [Render thread] [INFO] [System] [CHAT] Услышано живых: 3
+[00:39:48] [Render thread] [INFO] Loaded 57 advancements
+[00:40:11] [Render thread] [INFO] [System] [CHAT] Ядро открыто!
+[00:40:11] [Render thread] [INFO] [System] [CHAT] Глубина возвращает тебя
+[00:40:22] [Render thread] [INFO] [System] [CHAT] Ядро MrSculk_M разбито. Наступила тишина.
+[00:40:22] [Render thread] [INFO] [System] [CHAT] MrSculk_M умер
+[00:40:43] [Render thread] [INFO] [System] [CHAT] «Ты режешь меня. Я учусь.»
+[00:40:43] [Render thread] [INFO] [System] [CHAT] «Тишина. Для всех.»
+[00:40:59] [Render thread] [INFO] [System] [CHAT] MrSculk_M был убит Кадавр
+[00:41:05] [Render thread] [INFO] [System] [CHAT] «Кошку?.. Зря.»
+[00:41:05] [Render thread] [INFO] [System] [CHAT] MrSculk_M завершил испытание «[Мазохист]»
+[00:41:05] [Render thread] [INFO] Loaded 58 advancements
+[00:41:09] [Render thread] [INFO] [System] [CHAT] Охота на MrSculk_M! Сбор: 1 сек. [ВСТУПИТЬ]
+[00:41:09] [Render thread] [INFO] [System] [CHAT] MrSculk_M идёт на охоту (охотников: 1)
+[00:41:13] [Render thread] [INFO] [System] [CHAT] Из глубины поднимается мёртвый город...
+[00:41:18] [Render thread] [INFO] [System] [CHAT] Снаряжение выдано на время охоты. Жизней: 2. Колокола вскрывают Ядро монстра рядом с собой: звони или стреляй в них, потом бей.
+[00:41:18] [Render thread] [INFO] [System] [CHAT] MrSculk_M получил достижение «[Дресс-код]»
+[00:41:18] [Render thread] [INFO] Loaded 68 advancements
+[00:41:18] [Render thread] [INFO] Loaded 68 advancements
+[00:41:20] [Render thread] [INFO] Resizing Chunk Sections Command Buffer, capacity limit of 128 reached during a single frame. New capacity will be 256.
+[00:41:21] [Render thread] [INFO] Resizing Chunk Sections Instanced, capacity limit of 128 reached during a single frame. New capacity will be 256.
+[00:41:21] [Render thread] [INFO] Resizing Chunk Sections Command Buffer, capacity limit of 256 reached during a single frame. New capacity will be 512.
+[00:41:51] [Render thread] [INFO] [System] [CHAT] «Ты режешь меня. Я учусь.»
+[00:41:51] [Render thread] [INFO] [System] [CHAT] «Тишина. Для всех.»
+[00:42:02] [Render thread] [INFO] [System] [CHAT] Охотники победили: Ядро разбито
+[00:42:02] [Render thread] [INFO] [System] [CHAT] MrSculk_M получил достижение «[Алмазы!]»
+[00:42:02] [Render thread] [INFO] Loaded 97 advancements
+[00:42:04] [Render thread] [INFO] [System] [CHAT] Охота на MrSculk_M! Сбор: 1 сек. [ВСТУПИТЬ]
+[00:42:04] [Render thread] [INFO] [System] [CHAT] MrSculk_M идёт на охоту (охотников: 1)
+[00:42:06] [Render thread] [INFO] [System] [CHAT] Из глубины поднимается мёртвый город...
+[00:42:08] [Render thread] [INFO] [System] [CHAT] Снаряжение выдано на время охоты. Жизней: 2. Колокола вскрывают Ядро монстра рядом с собой: звони или стреляй в них, потом бей.
+[00:42:25] [Render thread] [INFO] [System] [CHAT] MrSculk_M падает, но встаёт снова. Жизней осталось: 1
+[00:42:26] [Render thread] [INFO] [System] [CHAT] MrSculk_M выбывает. Осталось охотников: 0
+[00:42:26] [Render thread] [INFO] [System] [CHAT] Монстр победил: город снова молчит
+[00:42:36] [Render thread] [WARN] Client disconnected with reason: Server closed
