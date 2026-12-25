@@ -20,3 +20,17 @@ jobs:
           key: gradle263-${{ hashFiles('build.gradle', 'gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle263-
       - run: chmod +x gradlew && ./gradlew compileJava --console=plain 2>&1 | tee compile.log | tail -400
+      - name: Look things up
+        if: always()
+        run: |
+          [ -s probe.txt ] || exit 0
+          jar=""
+          for j in $(find ~/.gradle ~/.m2 . -name '*.jar' -size +20M 2>/dev/null); do if unzip -l $j 2>/dev/null | grep -q 'net/minecraft/client/renderer/entity/EntityRenderer.class'; then jar=$j; break; fi; done
+          echo "JAR $jar"
+          unzip -l $jar | awk '{print $4}' > classes.txt
+          while read kind arg; do
+            case $kind in
+              find) echo "=====FIND $arg"; grep -E "/$arg(\\$[A-Za-z0-9_]+)?\.class$" classes.txt | head -20;;
+              javap) echo "=====JAVAP $arg"; javap -cp $jar -p $arg 2>&1 | head -${LINES_MAX:-120};;
+            esac
+          done < probe.txt
