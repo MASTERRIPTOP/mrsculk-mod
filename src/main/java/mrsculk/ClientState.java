@@ -27,6 +27,18 @@ public final class ClientState {
             return Math.max(0, ticks - (System.currentTimeMillis() - at) / 50f);
         }
 
+        private float ribs;
+        private long ribsAt;
+
+        /** How far the ribs stand open, 0..1, eased towards where the Core's state wants them. */
+        public float ribs(boolean open) {
+            long now = System.currentTimeMillis();
+            float step = Math.min(1, (now - ribsAt) / 380f);
+            ribsAt = now;
+            ribs = open ? Math.min(1, ribs + step) : Math.max(0, ribs - step);
+            return ribs * ribs * (3 - 2 * ribs);
+        }
+
         /** 0..1 through the current lash, or -1. */
         public float striking() {
             float t = (System.currentTimeMillis() - strikeAt) / (float) STRIKE_MS;

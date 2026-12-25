@@ -111,6 +111,9 @@ public final class SelfTest {
         shot("03_form_back");
         step(40, p -> System.out.println("KEY F5"));
         shot("04_form_front");
+        step(5, p -> Form.get(p).exposed = 200);
+        shot("04b_core_open");
+        step(5, p -> Form.get(p).exposed = 0);
         step(40, p -> System.out.println("KEY F5"));
         step(5, p -> {
             Location l = p.getLocation().add(4, 0, 0);

@@ -35,6 +35,8 @@ final class Rig {
     private float stride;
     private Location last;
     boolean open;
+    /** How far the ribs stand open, 0..1. */
+    private float gap;
     /** 1 when wholly under the ground, 0 when standing. */
     float sunk;
 
@@ -44,7 +46,8 @@ final class Rig {
         last = owner.getLocation();
         if (boss) for (String m : BODY) add(m);
         add("core");
-        add("ribs");
+        add("ribs_l");
+        add("ribs_r");
         add("ear_l");
         add("ear_r");
         for (int a = 0; a < ARMS; a++) for (int i = 0; i < SEGMENTS; i++) add(i == 2 || i == 4 || i == 5 ? "seg_ear" : "seg");
@@ -165,11 +168,14 @@ final class Rig {
         }
 
         float beat = (float) Math.pow(Math.max(0, sin(t * (open ? 0.6 : 0.22))), 4);
-        put(new Matrix4f(b).translate(0, 5, -2.2f).rotateZ(open ? t * 0.15f : 0.785f).scale((open ? 1.35f : 0.95f) + beat * (open ? 0.4f : 0.2f)));
-        put(new Matrix4f(b));
+        // Closed, the ribs lie across the Core. When it can be hurt they swing wide and it pushes out between them.
+        gap += ((open ? 1 : 0) - gap) * 0.35f;
+        put(new Matrix4f(b).translate(0, 5.6f, -1.5f - gap * 1.6f).rotateZ(open ? t * 0.15f : 0.785f).scale(0.8f + gap * 0.5f + beat * (open ? 0.4f : 0.15f)));
+        put(new Matrix4f(b).translate(3.6f, 0, -2.1f).rotateY(-1.9f * gap));
+        put(new Matrix4f(b).translate(-3.6f, 0, -2.1f).rotateY(1.9f * gap));
         float twitch = sin(t * 0.13) * 0.08f + (float) Math.pow(Math.max(0, sin(t * 0.05)), 20) * 0.4f;
-        put(new Matrix4f(h).translate(3.6f, -6, 0).rotateY(-0.35f - twitch));
-        put(new Matrix4f(h).translate(-3.6f, -6, 0).rotateY(0.35f + twitch));
+        put(new Matrix4f(h).translate(4, -6.28f, -1).rotateY(-0.12f - twitch * 0.6f));
+        put(new Matrix4f(h).translate(-4, -6.28f, -1).rotateY(0.12f + twitch * 0.6f));
 
         float s = (tick - strikeAt) / 9f;
         float reach = s < 0 || s >= 1 || strike.isEmpty() ? 0 : sin(s * Math.PI), aim = Math.min(1, reach * 2.5f);

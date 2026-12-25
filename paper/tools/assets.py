@@ -43,7 +43,15 @@ limb('boss_leg_r',(-2,0,-2,4,12,4),(0,16),(0,32)); limb('boss_leg_l',(-2,0,-2,4,
 W={"b":"growth","g":"growth_glow"}
 def both(*a): return [cube(*a,"b"),cube(*a,"g",.03,1)]
 model('core',W,[cube(-1.5,-1.5,-1.5,3,3,3,0,0,"b",0,1)])
-model('ribs',W,[cube(-3.5,1.5,-2.9,7,1,1,32,0,"b"),cube(-3.5,7.5,-2.9,7,1,1,32,0,"b"),cube(-4,2.5,-2.8,1,5,1,32,2,"b"),cube(3,2.5,-2.8,1,5,1,32,2,"b")])
+# ribs: four a side on one hinge, each stepping forward and in across the Core, bone growing paler to the tip
+def door(sign):
+    e=[]
+    for y in (2.5,4.3,6.3,8.0):
+        for x0,w,dy,h,z0,d,u in((0,1.5,0,1,-.9,1,32),(1.3,1.4,.1,.8,-1.5,.8,40),(2.5,1.2,.2,.6,-1.9,.6,48)):
+            x=-(x0+w) if sign>0 else x0
+            e.append(cube(x,y+dy,z0,w,h,d,u,16,"b"))
+    return e
+model('ribs_l',W,door(1)); model('ribs_r',W,door(-1))
 def plane(x,y,z,w,h,u,v,t,flip=False,light=0):
     uv=[(u+w)/4,(v+h)/4,u/4,v/4]
     if flip: uv=[uv[2],uv[1],uv[0],uv[3]]
@@ -51,8 +59,17 @@ def plane(x,y,z,w,h,u,v,t,flip=False,light=0):
     o={"from":[8+x,8+y,8+z],"to":[8+x+w,8+y+h,8+z],"faces":{"north":{"uv":uv,"texture":"#"+t},"south":{"uv":back,"texture":"#"+t}}}
     if light:o["light_emission"]=15;o["shade"]=False
     return o
-model('ear_l',W,[plane(0,-10,0,8,11,0,32,"b"),plane(0,-10,-.02,8,11,0,32,"g",0,1),plane(0,-10,.02,8,11,0,32,"g",0,1)])
-model('ear_r',W,[plane(-8,-10,0,8,11,0,32,"b",1),plane(-8,-10,-.02,8,11,0,32,"g",1,1),plane(-8,-10,.02,8,11,0,32,"g",1,1)])
+def sheet(x,y,w,h,u,v,tw,th,t,flip=False,light=0):
+    "a flat sheet w by h showing tw by th texels"
+    uv=[(u+tw)/4,(v+th)/4,u/4,v/4]
+    if flip: uv=[uv[2],uv[1],uv[0],uv[3]]
+    back=[uv[2],uv[1],uv[0],uv[3]]
+    o={"from":[8+x,8+y,8],"to":[8+x+w,8+y+h,8],"faces":{"north":{"uv":uv,"texture":"#"+t},"south":{"uv":back,"texture":"#"+t}}}
+    if light:o["light_emission"]=15;o["shade"]=False
+    return o
+# his antlers, six by six beside the head
+model('ear_l',W,[sheet(0,-3.42,6,6,0,32,10,10,"b")])
+model('ear_r',W,[sheet(-6,-3.42,6,6,0,32,10,10,"b",1)])
 def seg(ear):
     e=both(-1,-1,0,2,2,5.3,0,8)
     if ear: e+=[plane(-3,-3.4,2,6,3,20,8,"b"),plane(-3,-3.4,1.98,6,3,20,8,"g",0,1),plane(-3,-3.4,2.02,6,3,20,8,"g",0,1)]

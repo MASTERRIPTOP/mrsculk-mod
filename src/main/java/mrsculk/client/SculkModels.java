@@ -166,7 +166,14 @@ final class SculkModels {
         static final int ARMS = 4, SEGMENTS = 9;
         static final float SEG = 4f;
 
+        /** Root position and rotation of each rib, as in his own model: x, y, z, then degrees about x, y, z. */
+        private static final float[][] RIBS = {
+            {3.7f, 8.0f, -1.0f, 347, 49, 2}, {-3.3f, 8.7f, -1.4f, 15, 55, 180}, {3.6f, 6.3f, -1.0f, 350, 45, 358}, {-3.3f, 6.9f, -1.4f, 18, 41, 185},
+            {3.6f, 4.3f, -1.0f, 353, 44, 345}, {-3.3f, 5.0f, -1.4f, 19, 39, 201}, {3.6f, 2.5f, -1.0f, 351, 57, 333}, {-3.3f, 3.4f, -1.4f, 28, 34, 217}};
+        private static final float CURL = 15 * Mth.DEG_TO_RAD;
+
         private final ModelPart core, earL, earR;
+        private final ModelPart[] ribs = new ModelPart[RIBS.length];
         private final ModelPart[][] arms = new ModelPart[ARMS][SEGMENTS];
 
         static LayerDefinition layer() {
@@ -174,14 +181,20 @@ final class SculkModels {
             PartDefinition root = mesh.getRoot();
             root.clearRecursively();
             PartDefinition body = root.getChild("body"), head = root.getChild("head");
-            body.addOrReplaceChild("ribs", CubeListBuilder.create()
-                .texOffs(32, 0).addBox(-3.5f, 1.5f, -2.9f, 7, 1, 1)
-                .texOffs(32, 0).addBox(-3.5f, 7.5f, -2.9f, 7, 1, 1)
-                .texOffs(32, 2).addBox(-4f, 2.5f, -2.8f, 1, 5, 1)
-                .texOffs(32, 2).addBox(3f, 2.5f, -2.8f, 1, 5, 1), PartPose.ZERO);
-            body.addOrReplaceChild("core", CubeListBuilder.create().texOffs(0, 0).addBox(-1.5f, -1.5f, -1.5f, 3, 3, 3), PartPose.offset(0, 5, -2.2f));
-            head.addOrReplaceChild("ear_l", CubeListBuilder.create().texOffs(0, 32).addBox(0, -10, 0, 8, 11, 0.01f), PartPose.offset(3.6f, -6, 0));
-            head.addOrReplaceChild("ear_r", CubeListBuilder.create().texOffs(0, 32).mirror().addBox(-8, -10, 0, 8, 11, 0.01f), PartPose.offset(-3.6f, -6, 0));
+            // MrSculk_M's own ribs: four a side, each a chain of three bones that curls across the Core.
+            for (int i = 0; i < RIBS.length; i++) {
+                float[] r = RIBS[i];
+                PartDefinition root1 = body.addOrReplaceChild("rib" + i, CubeListBuilder.create().texOffs(32, 16).addBox(-0.5f, 0, -1.5f, 1, 1, 1.5f),
+                    PartPose.offsetAndRotation(r[0], r[1], r[2] - 1, r[3] * Mth.DEG_TO_RAD, r[4] * Mth.DEG_TO_RAD, r[5] * Mth.DEG_TO_RAD));
+                PartDefinition mid = root1.addOrReplaceChild("mid", CubeListBuilder.create().texOffs(40, 16).addBox(-0.4f, -0.4f, -1f, 0.8f, 0.8f, 1.1f),
+                    PartPose.offsetAndRotation(0, 0.5f, -1.5f, 0, CURL, 0));
+                mid.addOrReplaceChild("tip", CubeListBuilder.create().texOffs(48, 16).addBox(-0.3f, -0.3f, -0.8f, 0.6f, 0.6f, 0.9f),
+                    PartPose.offsetAndRotation(0, 0, -1f, 0, CURL, 0));
+            }
+            body.addOrReplaceChild("core", CubeListBuilder.create().texOffs(0, 0).addBox(-1.5f, -1.5f, -1.5f, 3, 3, 3), PartPose.offset(0, 5.6f, -1.5f));
+            // His antlers: a flat sheet each side of the head, front and back drawn separately so both read right.
+            head.addOrReplaceChild("ear_l", CubeListBuilder.create().texOffs(0, 32).addBox(0, -5.7f, 0, 10, 10, 0.01f), PartPose.offset(4, -6.28f, -1));
+            head.addOrReplaceChild("ear_r", CubeListBuilder.create().texOffs(0, 32).mirror().addBox(-10, -5.7f, 0, 10, 10, 0.01f), PartPose.offset(-4, -6.28f, -1));
             for (int a = 0; a < ARMS; a++) {
                 PartDefinition at = body;
                 for (int i = 0; i < SEGMENTS; i++) {
@@ -201,6 +214,7 @@ final class SculkModels {
             core = body.getChild("core");
             earL = head.getChild("ear_l");
             earR = head.getChild("ear_r");
+            for (int i = 0; i < ribs.length; i++) ribs[i] = body.getChild("rib" + i);
             for (int a = 0; a < ARMS; a++) {
                 ModelPart at = body;
                 for (int i = 0; i < SEGMENTS; i++) arms[a][i] = at = at.getChild(i == 0 ? "arm" + a : "seg");
@@ -215,13 +229,23 @@ final class SculkModels {
             float t = s.ageInTicks;
             boolean open = v.left(v.state.exposed()) > 0;
             float beat = (float) Math.pow(Math.max(0, Mth.sin(t * (open ? 0.6f : 0.22f))), 4);
-            float size = (open ? 1.35f : 0.95f) + beat * (open ? 0.4f : 0.2f);
+            // Closed, the ribs lie across the Core. When it can be hurt they swing wide and it pushes out between them.
+            float gap = v.ribs(open);
+            for (ModelPart rib : ribs) {
+                rib.yRot = Mth.lerp(gap, rib.yRot, -0.6f);
+                ModelPart mid = rib.getChild("mid");
+                mid.yRot = Mth.lerp(gap, CURL, -0.1f);
+                mid.getChild("tip").yRot = Mth.lerp(gap, CURL, -0.1f);
+            }
+            float size = Mth.lerp(gap, 0.8f, 1.3f) + beat * (open ? 0.4f : 0.15f);
             core.xScale = core.yScale = core.zScale = size;
+            core.z -= gap * 1.6f;
             core.zRot = open ? t * 0.15f : 0.785f;
 
             float twitch = Mth.sin(t * 0.13f) * 0.08f + (float) Math.pow(Math.max(0, Mth.sin(t * 0.05f)), 20) * 0.4f;
-            earL.yRot = -0.35f - twitch;
-            earR.yRot = 0.35f + twitch;
+            earL.xScale = earL.yScale = earR.xScale = earR.yScale = 0.6f;
+            earL.yRot = -0.12f - twitch * 0.6f;
+            earR.yRot = 0.12f + twitch * 0.6f;
 
             float strike = v.striking();
             float reach = strike < 0 ? 0 : Mth.sin(strike * Mth.PI);
