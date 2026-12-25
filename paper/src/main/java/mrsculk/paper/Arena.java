@@ -366,6 +366,14 @@ final class Arena {
                     }
         }
         if (chunk < side * side) return false;
+        // Nothing of an earlier hunt may be left standing: an old boss beside the new one was a real bug.
+        // This runs before the lab goes in, because the lab's two special blocks are entities too.
+        for (org.bukkit.entity.Entity e : world.getEntities()) {
+            if (e instanceof org.bukkit.entity.Player) continue;
+            Boss old = Boss.of(e);
+            if (old != null) old.discard();
+            else e.remove();
+        }
         Structure lab = Bukkit.getStructureManager().loadStructure(Main.key("lab"), false);
         if (lab != null) lab.place(new Location(world, -8, 64, -7), true, StructureRotation.NONE, Mirror.NONE, 0, 1, r);
         BELLS.clear();

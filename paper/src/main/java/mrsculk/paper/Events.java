@@ -240,7 +240,9 @@ final class Events implements Listener {
     void target(EntityTargetEvent e) {
         UUID o = Infection.owner(e.getEntity());
         if (o != null && e.getTarget() != null && (e.getTarget().getUniqueId().equals(o) || o.equals(Infection.owner(e.getTarget())))) e.setCancelled(true);
-        if (Boss.of(e.getEntity()) != null && e.getTarget() instanceof Player p && Form.active(p) && enemyOf(p) != e.getEntity()) e.setCancelled(true);
+        // He leaves his own kind alone, unless they fight him or killed a cat in front of him.
+        Boss b = Boss.of(e.getEntity());
+        if (b != null && e.getTarget() instanceof Player p && Form.active(p) && enemyOf(p) != e.getEntity() && !b.resents(p)) e.setCancelled(true);
     }
 
     @EventHandler(ignoreCancelled = true)

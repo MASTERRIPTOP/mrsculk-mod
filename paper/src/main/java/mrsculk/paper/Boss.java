@@ -293,6 +293,10 @@ final class Boss {
         return exposed;
     }
 
+    boolean resents(Player p) {
+        return grudgeTicks > 0 && p.getUniqueId().equals(grudge);
+    }
+
     /** Drops everything and goes for one player. */
     void provoke(Player who) {
         grudge = who.getUniqueId();

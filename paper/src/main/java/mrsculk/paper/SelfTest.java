@@ -283,7 +283,7 @@ public final class SelfTest {
             boss.force(-1);
             hurt(spawn(p, org.bukkit.entity.Cat.class, 2, false), 100, p);
             var adv = Bukkit.getAdvancement(Main.key("masochist"));
-            check("the cat is avenged", adv != null && p.getAdvancementProgress(adv).isDone() && boss.h.getTarget() == p, adv + " target " + boss.h.getTarget());
+            check("the cat is avenged", adv != null && p.getAdvancementProgress(adv).isDone() && boss.h.getTarget() == p, (adv != null && p.getAdvancementProgress(adv).isDone()) + " target " + boss.h.getTarget());
         });
         shot("36_masochist");
         step(5, p -> { boss.discard(); clean(p); p.setInvulnerable(false); });

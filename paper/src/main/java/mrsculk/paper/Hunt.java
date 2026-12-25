@@ -138,13 +138,6 @@ final class Hunt {
         arena = null;
         stage = Stage.RUNNING;
         World w = Arena.world();
-        // Nothing of an earlier hunt may be left standing: an old boss beside the new one was a real bug.
-        for (Entity e : w.getEntities()) {
-            if (e instanceof Player) continue;
-            Boss old = Boss.of(e);
-            if (old != null) old.discard();
-            else e.remove();
-        }
         bellReady = new int[Arena.BELLS.size()];
         lives.clear();
         ticks = Main.cfg().getInt("hunt-minutes") * 1200;
