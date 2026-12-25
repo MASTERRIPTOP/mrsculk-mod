@@ -37,10 +37,10 @@ public final class Tour {
     public static void start() {
         script();
         TickEvent.ClientTickEvent.Post.BUS.addListener(e -> {
-            if (MC.player == null || MC.screen != null && MC.player.tickCount < 40) {
-                if (++idle % 100 == 0) System.out.println("TOUR waiting on " + MC.screen);
+            if (MC.player == null || MC.gui.screen() != null && MC.player.tickCount < 40) {
+                if (++idle % 100 == 0) System.out.println("TOUR waiting on " + MC.gui.screen());
                 // The copied server world makes the client offer a backup first; take "load without one".
-                if (idle % 40 == 0 && MC.screen instanceof net.minecraft.client.gui.screens.BackupConfirmScreen c) {
+                if (idle % 40 == 0 && MC.gui.screen() instanceof net.minecraft.client.gui.screens.BackupConfirmScreen c) {
                     var buttons = c.children().stream().filter(b -> b instanceof net.minecraft.client.gui.components.Button)
                         .map(b -> (net.minecraft.client.gui.components.Button) b).toList();
                     buttons.forEach(b -> System.out.println("TOUR button " + b.getMessage().getString()));
@@ -49,7 +49,7 @@ public final class Tour {
                 if (idle > 2400) finish();
                 return;
             }
-            if (MC.screen != null) MC.setScreen(null);
+            if (MC.gui.screen() != null) MC.gui.setScreen(null);
             if (wait-- > 0) return;
             Step s = STEPS.poll();
             if (s == null) return;
@@ -81,7 +81,7 @@ public final class Tour {
     }
 
     private static void shot(String name) {
-        STEPS.add(new Step(6, () -> Screenshot.grab(MC.gameDirectory, name + ".png", MC.getMainRenderTarget(), 1, c -> {})));
+        STEPS.add(new Step(6, () -> Screenshot.grab(MC.gameDirectory, name + ".png", MC.gameRenderer.mainRenderTarget(), 1, c -> {})));
     }
 
     private static void cam(CameraType t) {

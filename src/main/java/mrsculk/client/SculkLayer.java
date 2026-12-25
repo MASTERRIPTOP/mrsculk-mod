@@ -35,8 +35,8 @@ final class SculkLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         int overlay = LivingEntityRenderer.getOverlayCoords(s, 0);
         boolean boss = s instanceof SculkModels.BossState;
         // The boss's skin is sculk already: nothing is grown over it, and what shines on it is lit on the body itself.
-        if (!boss) out.submitModel(skin, s, pose, RenderTypes.entityCutoutNoCull(SKIN), light, overlay, s.outlineColor);
-        out.submitModel(growth, s, pose, RenderTypes.entityCutoutNoCull(GROWTH), light, overlay, s.outlineColor);
+        if (!boss) out.submitModel(skin, s, pose, RenderTypes.entityCutout(SKIN), light, overlay, s.outlineColor);
+        out.submitModel(growth, s, pose, RenderTypes.entityCutout(GROWTH), light, overlay, s.outlineColor);
         if (boss) out.submitModel(getParentModel(), s, pose, RenderTypes.eyes(BOSS_GLOW), light, overlay, 0);
         else out.submitModel(skin, s, pose, RenderTypes.eyes(SKIN_GLOW), light, overlay, 0);
         out.submitModel(growth, s, pose, RenderTypes.eyes(GROWTH_GLOW), light, overlay, 0);

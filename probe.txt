@@ -1,8 +1,5 @@
-find MainTarget
-javap net.minecraft.client.renderer.rendertype.RenderTypes
-javap net.minecraft.client.gui.Gui
-javap net.minecraft.client.renderer.GameRenderer
-javap net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket
-javap net.minecraftforge.event.LootTableLoadEvent
-javap net.minecraft.world.level.storage.loot.LootTable
-javap net.minecraft.world.level.storage.loot.LootPool$Builder
+data data/minecraft/loot_table/chests/ancient_city.json
+javap net.minecraft.server.level.ServerBossEvent
+javap net.minecraft.world.BossEvent
+javap net.minecraft.world.entity.player.Player
+javap net.minecraft.world.entity.LivingEntity
