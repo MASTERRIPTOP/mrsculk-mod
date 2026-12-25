@@ -1,11 +1,5 @@
-list net.minecraft.server.network.ServerGamePacketListenerImpl [Ll]oaded|clientLoad
-code net.minecraft.server.network.ServerGamePacketListenerImpl hasClientLoaded
-code net.minecraft.server.network.ServerGamePacketListenerImpl markClientLoaded
-code net.minecraft.server.network.ServerGamePacketListenerImpl markClientUnloadedAfterDeath
-code net.minecraft.server.network.ServerGamePacketListenerImpl restartClientLoadTimerAfterRespawn
-code net.minecraft.server.network.ServerGamePacketListenerImpl tickClientLoadTimeout
-code net.minecraft.server.network.ServerGamePacketListenerImpl handleAcceptPlayerLoad
-list net.minecraft.client.multiplayer.ClientPacketListener [Ll]oad
-list net.minecraft.client.multiplayer.LevelLoadTracker .
-code net.minecraft.client.multiplayer.LevelLoadTracker tickClientLoad
-list net.minecraft.client.gui.screens.LevelLoadingScreen .
+find net.minecraft.server.level.ServerPlayer markClientUnloadedAfterDeath|tickClientLoadTimeout|restartClientLoadTimer
+find net.minecraft.server.players.PlayerList markClientUnloadedAfterDeath|tickClientLoadTimeout|restartClientLoadTimer
+find net.minecraft.server.network.ServerGamePacketListenerImpl markClientUnloadedAfterDeath|tickClientLoadTimeout|restartClientLoadTimer|waitingForRespawn
+find net.minecraft.client.multiplayer.ClientPacketListener notifyPlayerLoaded|setClientLoaded|startWaitingForNewLevel
+find net.minecraft.client.Minecraft ServerboundPlayerLoadedPacket|notifyPlayerLoaded|LevelLoadingScreen

@@ -31,6 +31,7 @@ public final class Tour {
     private static Mob mob, ally;
     private static Boss boss;
     private static ServerPlayer hunter;
+    private static boolean loadedSeen = true;
     private static net.minecraft.world.phys.Vec3 home;
     private static java.util.List<net.minecraft.world.phys.Vec3> ends;
 
@@ -49,7 +50,9 @@ public final class Tour {
                 if (idle > 2400) finish();
                 return;
             }
-            if (MC.gui.screen() != null) MC.gui.setScreen(null);
+            if (MC.gui.screen() != null) { System.out.println("TOUR note closing " + MC.gui.screen().getClass().getSimpleName() + " steps left " + STEPS.size()); MC.gui.setScreen(null); }
+            var sp = MC.getSingleplayerServer() == null ? null : MC.getSingleplayerServer().getPlayerList().getPlayer(MC.player.getUUID());
+            if (sp != null && sp.connection.hasClientLoaded() != loadedSeen) { loadedSeen = !loadedSeen; System.out.println("TOUR note loaded=" + loadedSeen + " steps left " + STEPS.size() + " dead=" + sp.isDeadOrDying() + " world=" + sp.level().dimension().identifier()); }
             if (wait-- > 0) return;
             Step s = STEPS.poll();
             if (s == null) return;
