@@ -566,7 +566,11 @@ public final class Tour {
         server(20, p -> {
             Form.data(p).putInt("exposed", 200);
             p.damageCooldownTime = 0;
-            boolean hit = p.hurtServer(p.level(), p.damageSources().playerAttack(hunter), 5000);
+            var blow = p.damageSources().playerAttack(hunter);
+            System.out.println("TOUR note before emerge=" + Form.live(p).emerge + " invTo=" + p.isInvulnerableTo(p.level(), blow) + " changing=" + p.isChangingDimension()
+                + " loaded=" + p.connection.hasClientLoaded() + " ability=" + p.getAbilities().invulnerable + " dying=" + p.isDeadOrDying() + " hp=" + p.getHealth()
+                + " cool=" + p.damageCooldownTime + " using=" + p.isUsingItem() + " blocking=" + p.isBlocking() + " hunterDamage=" + Hunt.hunterDamage(hunter, p));
+            boolean hit = p.hurtServer(p.level(), blow, 5000);
             System.out.println("TOUR note core blow landed=" + hit + " canHarm=" + p.canHarmPlayer(hunter) + " invulnerable=" + p.isInvulnerable()
                 + " temp=" + p.isTemporarilyInvulnerable() + " exposed=" + Form.exposed(p) + " mode=" + p.gameMode() + " hunterWorld=" + hunter.level().dimension().identifier());
         });
