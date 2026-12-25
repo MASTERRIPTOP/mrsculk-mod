@@ -1,0 +1,15 @@
+name: port
+on:
+  push:
+    branches: [forge-26.3]
+permissions:
+  contents: write
+jobs:
+  mdk:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -fsSL -o mdk.zip https://maven.minecraftforge.net/net/minecraftforge/forge/26.3-66.1.13/forge-26.3-66.1.13-mdk.zip
+          unzip -q mdk.zip -d mdk && cd mdk && find . -type f | grep -v '^./gradle/wrapper/gradle-wrapper.jar' | head -60
+          for f in build.gradle settings.gradle gradle.properties gradle/wrapper/gradle-wrapper.properties src/main/resources/META-INF/mods.toml src/main/resources/pack.mcmeta; do echo "=====FILE $f"; cat $f; echo; done
+          for f in $(find src -name '*.java'); do echo "=====FILE $f"; cat $f; done
