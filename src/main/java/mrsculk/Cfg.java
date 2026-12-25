@@ -41,7 +41,7 @@ public final class Cfg {
     static final ForgeConfigSpec.BooleanValue GOLEMS_HOSTILE = B
         .comment("Iron golems attack / Железные големы нападают на скалк-форму").define("golemsHostile", true);
     static final ForgeConfigSpec.IntValue HUNT_MINUTES = B
-        .comment("Length of a hunt / Длительность охоты, минут").defineInRange("huntMinutes", 15, 1, 120);
+        .comment("Length of a hunt / Длительность охоты, минут").defineInRange("huntMinutes", 30, 1, 120);
 
     static final ForgeConfigSpec.DoubleValue HUNT_DAMAGE = B
         .comment("Hunters' damage to the monster during a hunt / Множитель урона охотников по монстру на охоте")

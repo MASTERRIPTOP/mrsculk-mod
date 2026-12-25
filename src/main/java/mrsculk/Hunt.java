@@ -300,7 +300,7 @@ final class Hunt {
         ItemStack bow = lent(new ItemStack(Items.BOW));
         bow.enchant(ench.getOrThrow(Enchantments.POWER), 3);
         bow.set(DataComponents.ITEM_NAME, Component.translatable("item.mrsculk.kit_bow"));
-        for (ItemStack s : List.of(sword, bow, lent(new ItemStack(Items.SHIELD)), lent(new ItemStack(Items.ARROW, 64)),
+        for (ItemStack s : List.of(lent(new ItemStack(MrSculk.SHOTGUN.get())), sword, bow, lent(new ItemStack(Items.SHIELD)), lent(new ItemStack(Items.ARROW, 64)),
             lent(new ItemStack(Items.COOKED_BEEF, 16)), lent(new ItemStack(Items.GOLDEN_APPLE, 3))))
             if (!p.getInventory().add(s)) p.drop(s, false);
         ItemStack[] armour = {new ItemStack(Items.IRON_HELMET), new ItemStack(Items.IRON_CHESTPLATE), new ItemStack(Items.IRON_LEGGINGS), new ItemStack(Items.IRON_BOOTS)};

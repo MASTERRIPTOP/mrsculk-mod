@@ -68,6 +68,9 @@ public final class Boss extends Monster {
         xpReward = 500;
         setPersistenceRequired();
         bar.setDarkenScreen(true);
+        // His size comes from the scale attribute's starting value, which nothing announces as a change:
+        // without this the body is five blocks tall and the box that can be hit is two.
+        refreshDimensions();
     }
 
     static AttributeSupplier.Builder attributes() {

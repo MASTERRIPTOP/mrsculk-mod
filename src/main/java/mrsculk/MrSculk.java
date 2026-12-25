@@ -48,6 +48,9 @@ public final class MrSculk {
     public static final RegistryObject<Item> CORE = ITEMS.register("warden_core",
         () -> new CoreItem(new Item.Properties().setId(ITEMS.key("warden_core")).stacksTo(1).fireResistant().rarity(Rarity.EPIC)));
 
+    public static final RegistryObject<Item> SHOTGUN = ITEMS.register("hunter_shotgun",
+        () -> new ShotgunItem(new Item.Properties().setId(ITEMS.key("hunter_shotgun")).stacksTo(1).rarity(Rarity.UNCOMMON)));
+
     public static final RegistryObject<Item> BLADE = weapon("soul_blade", SoulWeapon.Kind.BLADE);
     public static final RegistryObject<Item> SCYTHE = weapon("soul_scythe", SoulWeapon.Kind.SCYTHE);
     public static final RegistryObject<Item> MAUL = weapon("soul_maul", SoulWeapon.Kind.MAUL);
@@ -72,6 +75,7 @@ public final class MrSculk {
                 out.accept(BLADE.get());
                 out.accept(SCYTHE.get());
                 out.accept(MAUL.get());
+                out.accept(SHOTGUN.get());
                 out.accept(EGG.get());
             }).build());
     }

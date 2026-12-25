@@ -22,7 +22,7 @@ import org.bukkit.persistence.PersistentDataType;
 
 @SuppressWarnings("UnstableApiUsage")
 final class Items {
-    static final List<String> IDS = List.of("warden_core", "implant_table", "infection_heart", "boss_spawn_egg", "soul_blade", "soul_scythe", "soul_maul");
+    static final List<String> IDS = List.of("warden_core", "implant_table", "infection_heart", "boss_spawn_egg", "soul_blade", "soul_scythe", "soul_maul", Shotgun.ID);
 
     static String id(ItemStack s) {
         if (s == null || s.isEmpty()) return "";
@@ -46,6 +46,8 @@ final class Items {
             case "implant_table" -> item(id, Material.LODESTONE, "Стол вживления", ItemRarity.RARE, 64, "Поставь и нажми по нему с Ядром в руке");
             case "infection_heart" -> item(id, Material.SCULK_CATALYST, "Сердце заражения", ItemRarity.RARE, 64, "Медленно превращает землю вокруг в скалк");
             case "boss_spawn_egg" -> item(id, Material.SCULK_VEIN, "Яйцо призыва MrSculk_M", ItemRarity.EPIC, 16, "Нажми по блоку");
+            case Shotgun.ID -> item(id, Material.BLAZE_ROD, "Дробовик охотника", ItemRarity.UNCOMMON, 1,
+                "Правая кнопка: залп дробью.", "Вблизи бьёт сильно, вдали почти никак.");
             case "soul_blade" -> weapon(id, "Клинок душ", 9, -2.2, "Удар лечит хозяина");
             case "soul_scythe" -> weapon(id, "Коса душ", 10, -2.8, "Удар задевает всех рядом с целью");
             case "soul_maul" -> weapon(id, "Молот тишины", 15, -3.3, "Подбрасывает цель в воздух");

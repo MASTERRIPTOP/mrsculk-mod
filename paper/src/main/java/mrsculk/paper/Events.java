@@ -127,6 +127,14 @@ final class Events implements Listener {
         }
     }
 
+    @EventHandler
+    void trigger(org.bukkit.event.player.PlayerInteractEvent e) {
+        if (e.getHand() != EquipmentSlot.HAND || !e.getAction().isRightClick()) return;
+        if (!Items.id(e.getPlayer().getInventory().getItemInMainHand()).equals(Shotgun.ID)) return;
+        e.setCancelled(true);
+        Shotgun.pull(e.getPlayer());
+    }
+
     @EventHandler(ignoreCancelled = true)
     void bell(org.bukkit.event.block.BellRingEvent e) {
         Hunt.bell(e.getBlock());

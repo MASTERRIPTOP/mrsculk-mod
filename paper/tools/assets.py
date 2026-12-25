@@ -7,7 +7,7 @@ A=K+'assets/mrsculk/'
 J(K+'pack.mcmeta',{"pack":{"description":"MrSculk_M","min_format":75,"max_format":9999}})
 def tex(src,name): os.makedirs(A+'textures/item',exist_ok=True); shutil.copy(F+'assets/mrsculk/textures/'+src,A+f'textures/item/{name}.png')
 def item(n): J(A+f'items/{n}.json',{"model":{"type":"minecraft:model","model":f"mrsculk:item/{n}"}})
-for n in('warden_core','soul_blade','soul_scythe','soul_maul','boss_spawn_egg'):
+for n in('warden_core','soul_blade','soul_scythe','soul_maul','boss_spawn_egg','hunter_shotgun'):
     tex(f'item/{n}.png',n); item(n); shutil.copytree if 0 else None
     os.makedirs(A+'models/item',exist_ok=True); shutil.copy(F+f'assets/mrsculk/models/item/{n}.json',A+f'models/item/{n}.json')
 tex('mob_effect/infection.png','skin'); item('skin'); J(A+'models/item/skin.json',{"parent":"minecraft:item/generated","textures":{"layer0":"mrsculk:item/skin"}})

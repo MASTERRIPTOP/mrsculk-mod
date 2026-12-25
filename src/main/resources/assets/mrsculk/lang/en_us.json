@@ -81,5 +81,7 @@
   "advancement.mrsculk.masochist": "Masochist",
   "advancement.mrsculk.masochist.desc": "Kill a cat in front of MrSculk_M",
   "item.mrsculk.kit_sword": "Hunter's Blade",
-  "item.mrsculk.kit_bow": "Hunter's Bow"
+  "item.mrsculk.kit_bow": "Hunter's Bow",
+  "item.mrsculk.hunter_shotgun": "Hunter's Shotgun",
+  "item.mrsculk.hunter_shotgun.hint": "Right click: a blast of shot. Hits hard up close, hardly at all from afar."
 }

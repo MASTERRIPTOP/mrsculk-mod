@@ -290,7 +290,7 @@ final class Hunt {
         ItemStack sword = lent(new ItemStack(Material.DIAMOND_SWORD), "Клинок охотника"), bow = lent(new ItemStack(Material.BOW), "Лук охотника");
         sword.addEnchantment(Enchantment.SHARPNESS, 3);
         bow.addEnchantment(Enchantment.POWER, 3);
-        p.give(sword, bow, lent(new ItemStack(Material.SHIELD), null), lent(new ItemStack(Material.ARROW, 64), null),
+        p.give(lent(Items.byId(Shotgun.ID), null), sword, bow, lent(new ItemStack(Material.SHIELD), null), lent(new ItemStack(Material.ARROW, 64), null),
             lent(new ItemStack(Material.COOKED_BEEF, 16), null), lent(new ItemStack(Material.GOLDEN_APPLE, 3), null));
         Material[] armour = {Material.IRON_HELMET, Material.IRON_CHESTPLATE, Material.IRON_LEGGINGS, Material.IRON_BOOTS};
         EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};

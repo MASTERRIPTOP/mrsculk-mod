@@ -81,5 +81,7 @@
   "advancement.mrsculk.masochist": "Мазохист",
   "advancement.mrsculk.masochist.desc": "Убить кошку на глазах у MrSculk_M",
   "item.mrsculk.kit_sword": "Клинок охотника",
-  "item.mrsculk.kit_bow": "Лук охотника"
+  "item.mrsculk.kit_bow": "Лук охотника",
+  "item.mrsculk.hunter_shotgun": "Дробовик охотника",
+  "item.mrsculk.hunter_shotgun.hint": "Правая кнопка: залп дробью. Вблизи бьёт сильно, вдали почти никак."
 }

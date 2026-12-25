@@ -14,7 +14,7 @@ heart-radius: 16
 block-totems: true
 villagers-fear: true
 golems-hostile: true
-hunt-minutes: 15
+hunt-minutes: 30
 hunt-lobby-seconds: 30
 # Охота: множитель урона охотников по монстру, предел привыкания монстра на охоте,
 # жизней у охотника, выдавать ли снаряжение на время охоты, перезарядка колокола на арене (сек)

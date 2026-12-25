@@ -422,6 +422,18 @@ public final class Tour {
         });
         STEPS.add(new Step(60, () -> { if (MC.player.isDeadOrDying()) MC.player.respawn(); }));
 
+        // ---- the hunters' shotgun
+        server(20, p -> {
+            p.setHealth(20);
+            face(p, 0, 0);
+            mob = spawn(p, EntityType.HUSK, 3, false);
+        });
+        server(10, p -> {
+            ShotgunItem.fire(p.level(), p);
+            check("shotgun hurts what stands in front", mob.getHealth() < mob.getMaxHealth() - 5, mob.getHealth());
+            mob.discard();
+        });
+
         // ---- the cat
         server(20, p -> {
             p.setInvulnerable(true);
@@ -429,6 +441,7 @@ public final class Tour {
             boss = Boss.spawn(p.level(), p.position().add(0, 0, 12));
             boss.force(-1);
             boss.setNoAi(true);
+            check("boss can be hit over his whole height", boss.getBbHeight() > 4.5f && boss.getBbWidth() > 1.4f, boss.getBbHeight() + " x " + boss.getBbWidth());
             Mob cat = spawn(p, EntityType.CAT, 2, false);
             cat.hurtServer(p.level(), p.damageSources().playerAttack(p), 100);
             var adv = p.level().getServer().getAdvancements().get(MrSculk.id("masochist"));
@@ -456,7 +469,7 @@ public final class Tour {
             p.setInvulnerable(true);
             int lent = 0;
             for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (Hunt.isLent(p.getInventory().getItem(i))) lent++;
-            check("hunter is given gear", lent == 10, lent);
+            check("hunter is given gear", lent == 11, lent);
             check("a lone hunter hits harder", Hunt.hunterDamage(p, Hunt.boss()) == 2.25f, Hunt.hunterDamage(p, Hunt.boss()));
             check("nine bells stand", Arena.BELLS.size() == 9 && p.level().getBlockState(Arena.BELLS.get(0)).is(net.minecraft.world.level.block.Blocks.BELL)
                 && p.level().getBlockState(Arena.BELLS.get(8)).is(net.minecraft.world.level.block.Blocks.BELL), Arena.BELLS);

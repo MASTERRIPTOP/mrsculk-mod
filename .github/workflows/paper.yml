@@ -58,7 +58,7 @@ jobs:
           import -window root ../shots/99_end.png || true
           tail -60 ../client.log | cut -c1-300
           grep -E 'TOUR|MrSculk|ERROR' ../server.log | head -150 | cut -c1-300
-          grep -q 'TOUR END' ../server.log && ! grep -q 'TOUR FAIL' ../server.log && [ $(grep -c 'TOUR PASS' ../server.log) -ge 40 ]
+          grep -q 'TOUR END' ../server.log && ! grep -q 'TOUR FAIL' ../server.log && [ $(grep -c 'TOUR PASS' ../server.log) -ge 50 ]
       - name: Publish results
         if: always()
         run: |

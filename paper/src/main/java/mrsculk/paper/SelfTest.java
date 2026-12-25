@@ -275,7 +275,32 @@ public final class SelfTest {
             boss = Boss.spawn(p.getLocation().add(0, 0, 14));
         });
         step(220, p -> { });
-        step(5, p -> { check("boss fights on his own", p.isDead() || p.getHealth() < 20, p.getHealth()); boss.discard(); clean(p); if (p.isDead()) p.spigot().respawn(); });
+        step(5, p -> {
+            check("boss fights on his own", p.isDead() || p.getHealth() < 20, p.getHealth());
+            // The body he shows is turned by his body's heading, so that heading has to be towards his prey.
+            double want = Math.toDegrees(Math.atan2(-(p.getX() - boss.h.getX()), p.getZ() - boss.h.getZ()));
+            double off = Math.abs(((boss.h.getBodyYaw() - want) % 360 + 540) % 360 - 180);
+            check("boss faces his prey", off < 70 || boss.h.getLocation().distance(p.getLocation()) < 1.5, off);
+            boss.discard();
+            clean(p);
+            if (p.isDead()) p.spigot().respawn();
+        });
+
+        // ---- the hunters' shotgun
+        step(40, p -> {
+            p.setHealth(Fx.max(p));
+            Location l = p.getLocation();
+            l.setYaw(0);
+            l.setPitch(0);
+            p.teleport(l);
+            mob = spawn(p, Husk.class, 3, false);
+        });
+        step(10, p -> {
+            Shotgun.fire(p);
+            check("shotgun hurts what stands in front", mob.getHealth() < Fx.max(mob) - 5, mob.getHealth());
+            check("shotgun can be handed out", Items.id(Items.byId(Shotgun.ID)).equals(Shotgun.ID), "");
+            clean(p);
+        });
 
         // ---- the cat
         step(40, p -> {
@@ -304,7 +329,7 @@ public final class SelfTest {
             p.setInvulnerable(true);
             int lent = 0;
             for (ItemStack i : p.getInventory().getContents()) if (Hunt.isLent(i)) lent++;
-            check("hunter is given gear", lent == 10, lent);
+            check("hunter is given gear", lent == 11, lent);
             check("a lone hunter hits harder", Hunt.boss() != null && Hunt.hunterDamage(p, Hunt.boss().h) == 2.25, Hunt.boss());
             check("nine bells stand", Arena.BELLS.size() == 9 && Arena.BELLS.stream().allMatch(b -> p.getWorld().getBlockAt(b[0], b[1], b[2]).getType() == Material.BELL), Arena.BELLS.size());
             // A boss left over from an interrupted hunt must not stay beside the real one.
