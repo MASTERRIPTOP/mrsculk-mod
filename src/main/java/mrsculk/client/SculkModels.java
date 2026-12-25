@@ -42,12 +42,13 @@ final class SculkModels {
     }
 
     static final class BossBody extends Posed {
+        // He wears MrSculk_M's own skin, which is drawn for the slim-armed model.
         BossBody(ModelPart root) {
-            super(root, false);
+            super(root, true);
         }
 
         static LayerDefinition layer() {
-            return LayerDefinition.create(PlayerModel.createMesh(CubeDeformation.NONE, false), 64, 64);
+            return LayerDefinition.create(PlayerModel.createMesh(CubeDeformation.NONE, true), 64, 64);
         }
     }
 

@@ -276,7 +276,7 @@ public final class SelfTest {
 
         // ---- the cat
         step(40, p -> {
-            p.setInvulnerable(true);
+            p.setInvulnerable(false);
             p.setHealth(Fx.max(p));
             boss = Boss.spawn(p.getLocation().add(0, 0, 12));
             boss.h.setAI(false);

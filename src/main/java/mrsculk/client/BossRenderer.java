@@ -68,7 +68,7 @@ final class BossRenderer extends EntityRenderer<Boss, BossRenderer.Holder> {
 
         Body(EntityRendererProvider.Context c) {
             super(c, new SculkModels.BossBody(c.bakeLayer(ClientInit.BOSS)), 0.6f);
-            addLayer(new SculkLayer(this, c.getModelSet(), false));
+            addLayer(new SculkLayer(this, c.getModelSet(), true));
         }
 
         @Override

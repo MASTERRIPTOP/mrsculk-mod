@@ -32,14 +32,13 @@ def cube(x,y,z,w,h,d,u,v,t,grow=0,light=0):
     return o
 def model(n,tx,els):
     item(n); J(A+f'models/item/{n}.json',{"textures":{**{k:"mrsculk:item/"+v for k,v in tx.items()},"particle":"mrsculk:item/growth"},"elements":els})
-tex('entity/boss_overlay.png','boss_overlay')
-T={"b":"boss","g":"boss_glow","s":"boss_overlay"}
+T={"b":"boss","g":"boss_glow"}
 def limb(n,box,uv,over):
-    # second skin layer as on a player (0.5 on the head, 0.25 elsewhere), growth above it, the glow on top of all
+    # MrSculk_M's own skin: second layer as on a player (0.5 on the head, 0.25 elsewhere), and what shines on it lit in place
     x,y,z,w,h,d=box; o=.5 if n=='boss_head' else .25
-    model(n,T,[cube(x,y,z,w,h,d,*uv,"b"),cube(x,y,z,w,h,d,*over,"b",o),cube(x,y,z,w,h,d,*uv,"s",o+.14),cube(x,y,z,w,h,d,*uv,"g",o+.18,1)])
+    model(n,T,[cube(x,y,z,w,h,d,*uv,"b"),cube(x,y,z,w,h,d,*over,"b",o),cube(x,y,z,w,h,d,*uv,"g",.02,1),cube(x,y,z,w,h,d,*over,"g",o+.02,1)])
 limb('boss_head',(-4,-8,-4,8,8,8),(0,0),(32,0)); limb('boss_body',(-4,0,-2,8,12,4),(16,16),(16,32))
-limb('boss_arm_r',(-3,-2,-2,4,12,4),(40,16),(40,32)); limb('boss_arm_l',(-1,-2,-2,4,12,4),(32,48),(48,48))
+limb('boss_arm_r',(-2,-2,-2,3,12,4),(40,16),(40,32)); limb('boss_arm_l',(-1,-2,-2,3,12,4),(32,48),(48,48))
 limb('boss_leg_r',(-2,0,-2,4,12,4),(0,16),(0,32)); limb('boss_leg_l',(-2,0,-2,4,12,4),(16,48),(0,48))
 W={"b":"growth","g":"growth_glow"}
 def both(*a): return [cube(*a,"b"),cube(*a,"g",.03,1)]
