@@ -83,7 +83,8 @@ def fix(o):
         if o.get("name")=="mrsculk:warden_core": return {**comp("warden_core","Ядро Вардена","epic"),"weight":o.get("weight",1)}
         return {k:fix(v) for k,v in o.items()}
     return o
-J(D+'data/mrsculk/advancement/masochist.json',{"display":{"icon":{"id":"minecraft:cat_spawn_egg"},"title":"Мазохист","description":"Убить кошку на глазах у MrSculk_M","frame":"challenge","show_toast":True,"announce_to_chat":True,"hidden":True},"criteria":{"cat":{"trigger":"minecraft:impossible"}}})
+# a child of a vanilla root: this version refuses to start on a visible root that has no background
+J(D+'data/mrsculk/advancement/masochist.json',{"parent":"minecraft:adventure/root","display":{"icon":{"id":"minecraft:cat_spawn_egg"},"title":"Мазохист","description":"Убить кошку на глазах у MrSculk_M","frame":"challenge","show_toast":True,"announce_to_chat":True,"hidden":True},"criteria":{"cat":{"trigger":"minecraft:impossible"}}})
 LT='data/mrsculk/loot_table/chests/'
 # journals and the Core are added by the plugin itself; the tables hold the rest
 for n,skip in(('lab_journals',4),('lab_core',1),('hunt_supplies',0)):
