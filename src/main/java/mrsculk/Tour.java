@@ -138,9 +138,9 @@ public final class Tour {
             before -= p.getHealth();
         });
         server(15, p -> {
-            p.setInvulnerableTime(0);
-            for (int i = 0; i < 6; i++) { p.setInvulnerableTime(0); p.hurtServer(p.level(), p.damageSources().cactus(), 1); }
-            p.setInvulnerableTime(0);
+            p.damageCooldownTime = 0;
+            for (int i = 0; i < 6; i++) { p.damageCooldownTime = 0; p.hurtServer(p.level(), p.damageSources().cactus(), 1); }
+            p.damageCooldownTime = 0;
             float h = p.getHealth();
             p.hurtServer(p.level(), p.damageSources().cactus(), 4);
             check("adaptation lowers damage", h - p.getHealth() < before - 0.5f, before + " -> " + (h - p.getHealth()));
@@ -178,7 +178,7 @@ public final class Tour {
         cam(CameraType.THIRD_PERSON_BACK);
         server(20, p -> {
             before = Form.souls(p);
-            mob.setInvulnerableTime(0);
+            mob.damageCooldownTime = 0;
             mob.hurtServer(p.level(), p.damageSources().playerAttack(p), 500);
             check("kill gives souls", Form.souls(p) > before, before + " -> " + Form.souls(p));
             Form.addSouls(p, 90);
@@ -252,12 +252,12 @@ public final class Tour {
         server(5, p -> {
             Form.data(p).putInt("exposed", 0);
             mob = spawn(p, EntityTypes.HUSK, 3, false);
-            p.setInvulnerableTime(0);
+            p.damageCooldownTime = 0;
             p.hurtServer(p.level(), p.damageSources().mobAttack(mob), 10000);
             check("rises instead of dying", p.isAlive() && Form.live(p).emerge > 0, p.getHealth());
             check("core exposed after rising", Form.exposed(p) > 0, Form.exposed(p));
             float h = p.getHealth();
-            p.setInvulnerableTime(0);
+            p.damageCooldownTime = 0;
             p.hurtServer(p.level(), p.damageSources().mobAttack(mob), 10);
             check("untouchable while rising", p.getHealth() == h, p.getHealth());
         });
@@ -299,7 +299,7 @@ public final class Tour {
             Form.data(p).putInt("exposed", 200);
             Form.data(p).put("adapt", new net.minecraft.nbt.CompoundTag());
             mob = spawn(p, EntityTypes.HUSK, 2, false);
-            p.setInvulnerableTime(0);
+            p.damageCooldownTime = 0;
             p.hurtServer(p.level(), p.damageSources().mobAttack(mob), 500);
             check("broken core kills for good", !p.isAlive() && !Form.active(p), p.getHealth() + " active " + Form.active(p));
         });
@@ -318,7 +318,7 @@ public final class Tour {
             face(p, 0, 5);
             p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(net.minecraft.world.item.Items.TOTEM_OF_UNDYING));
             mob = spawn(p, EntityTypes.HUSK, 3, false);
-            p.setInvulnerableTime(0);
+            p.damageCooldownTime = 0;
             p.hurtServer(p.level(), p.damageSources().mobAttack(mob), 10000);
             check("totem refused", p.getInventory().contains(new ItemStack(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)) && p.getOffhandItem().isEmpty() && Form.live(p).emerge > 0 && p.getHealth() > 0,
                 p.getOffhandItem() + " " + p.getHealth());
@@ -387,17 +387,17 @@ public final class Tour {
         server(5, p -> {
             boss.hurtServer(p.level(), p.damageSources().playerAttack(p), 10000);
             check("first life lost", boss.isAlive() && boss.phase() == 1 && boss.getHealth() == 400, boss.phase() + " " + boss.getHealth());
-            boss.setInvulnerableTime(0);
+            boss.damageCooldownTime = 0;
             check("safe while underground", !boss.hurtServer(p.level(), p.damageSources().playerAttack(p), 50), boss.getHealth());
             boss.force(-1);
             boss.hurtServer(p.level(), p.damageSources().playerAttack(p), 10000);
             check("second life lost", boss.isAlive() && boss.phase() == 2 && boss.getHealth() == 200, boss.phase() + " " + boss.getHealth());
             boss.force(-1);
-            boss.setInvulnerableTime(0);
+            boss.damageCooldownTime = 0;
             boss.setPos(p.getX(), p.getY(), p.getZ() + 10);
         });
         server(20, p -> {
-            boss.setInvulnerableTime(0);
+            boss.damageCooldownTime = 0;
             boss.hurtServer(p.level(), p.damageSources().playerAttack(p), 10000);
             check("boss dies at last", boss.isDeadOrDying(), boss.getHealth());
         });
@@ -437,7 +437,9 @@ public final class Tour {
 
         // ---- the cat
         server(20, p -> {
-            p.setPermanentlyInvulnerable(true);
+            // He only keeps a target he could really go for: not an invulnerable or creative player.
+            p.setPermanentlyInvulnerable(false);
+            p.setGameMode(GameType.SURVIVAL);
             p.setHealth(20);
             boss = Boss.spawn(p.level(), p.position().add(0, 0, 12));
             boss.force(-1);
@@ -563,7 +565,7 @@ public final class Tour {
         server(360, p -> { });
         server(20, p -> {
             Form.data(p).putInt("exposed", 200);
-            p.setInvulnerableTime(0);
+            p.damageCooldownTime = 0;
             p.hurtServer(p.level(), p.damageSources().playerAttack(hunter), 5000);
         });
         server(20, p -> check("hunters win by the Core, prey survives", p.isAlive() && !Form.active(p)

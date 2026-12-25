@@ -1,3 +1,0 @@
-list net.minecraft.world.entity.LivingEntity cooldown|lastHurt
-list net.minecraft.world.entity.Entity cooldown|invulnerab
-code net.minecraft.world.entity.Mob asValidTarget

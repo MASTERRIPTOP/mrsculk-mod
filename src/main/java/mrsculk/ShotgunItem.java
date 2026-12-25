@@ -70,7 +70,7 @@ final class ShotgunItem extends Item {
             }
         }
         hits.forEach((e, n) -> {
-            e.setInvulnerableTime(0);
+            e.damageCooldownTime = 0;
             e.hurtServer(level, p.damageSources().playerAttack(p), n * PELLET_DAMAGE);
             e.push(look.x * 0.12 * n, 0.05 * n, look.z * 0.12 * n);
             MrSculk.jolt(e);
