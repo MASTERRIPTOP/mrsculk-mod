@@ -6,6 +6,26 @@ on:
 permissions:
   contents: write
 jobs:
+  peek:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '25'}
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle263-${{ hashFiles('build.gradle', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle263-
+      - run: |
+          [ -s probe.txt ] || exit 0
+          jar=$(find ~/.gradle -name client.jar -path '*26.3*' | head -1); echo "JAR $jar"
+          while read kind cls method; do
+            echo "=====CODE $cls $method"
+            javap -cp $jar -p -c $cls | awk -v m="$method(" 'index($0,m)&&/^  [a-z]/{f=1} f&&/^$/{f=0} f' | head -400
+          done < probe.txt
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 45
