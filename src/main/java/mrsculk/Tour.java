@@ -31,22 +31,12 @@ public final class Tour {
     private static Mob mob, ally;
     private static Boss boss;
     private static ServerPlayer hunter;
-    private static boolean loadedSeen = true;
+    private static boolean stood;
     private static net.minecraft.world.phys.Vec3 home;
     private static java.util.List<net.minecraft.world.phys.Vec3> ends;
 
     public static void start() {
         script();
-        net.minecraftforge.event.entity.living.LivingDeathEvent.BUS.addListener((net.minecraftforge.event.entity.living.LivingDeathEvent e) -> {
-            if (e.getEntity() instanceof ServerPlayer p) {
-                var k = e.getSource().getEntity();
-                System.out.println("TOUR note death of player hp=" + p.getHealth() + " by " + e.getSource().type().msgId() + " from " + k
-                    + (k == null ? "" : " age=" + k.tickCount + " removed=" + k.isRemoved() + " same=" + (k == boss) + " dist=" + k.distanceTo(p))
-                    + " bosses=" + p.level().getEntitiesOfClass(Boss.class, p.getBoundingBox().inflate(200)).size() + " steps left " + STEPS.size()
-                    + " inv=" + p.isInvulnerable() + " mode=" + p.gameMode());
-            }
-            return false;
-        });
         TickEvent.ClientTickEvent.Post.BUS.addListener(e -> {
             if (MC.player == null || MC.gui.screen() != null && MC.player.tickCount < 40) {
                 if (++idle % 100 == 0) System.out.println("TOUR waiting on " + MC.gui.screen());
@@ -60,9 +50,7 @@ public final class Tour {
                 if (idle > 2400) finish();
                 return;
             }
-            if (MC.gui.screen() != null) { System.out.println("TOUR note closing " + MC.gui.screen().getClass().getSimpleName() + " steps left " + STEPS.size()); MC.gui.setScreen(null); }
-            var sp = MC.getSingleplayerServer() == null ? null : MC.getSingleplayerServer().getPlayerList().getPlayer(MC.player.getUUID());
-            if (sp != null && sp.connection.hasClientLoaded() != loadedSeen) { loadedSeen = !loadedSeen; System.out.println("TOUR note loaded=" + loadedSeen + " steps left " + STEPS.size() + " dead=" + sp.isDeadOrDying() + " world=" + sp.level().dimension().identifier()); }
+            if (MC.gui.screen() != null) MC.gui.setScreen(null);
             if (wait-- > 0) return;
             Step s = STEPS.poll();
             if (s == null) return;
@@ -434,7 +422,13 @@ public final class Tour {
             boss.discard();
             cmd(p, "kill @e[type=!player]");
         });
-        STEPS.add(new Step(60, () -> { if (MC.player.isDeadOrDying()) MC.player.respawn(); }));
+        STEPS.add(new Step(10, () -> { if (MC.player.isDeadOrDying()) MC.player.respawn(); }));
+        // While the only player lay dead the game unloaded everything around him, the boss included: it is back with him.
+        for (int i = 0; i < 3; i++) server(20, p -> {
+            p.setPermanentlyInvulnerable(true);
+            p.level().getEntitiesOfClass(Boss.class, p.getBoundingBox().inflate(256)).forEach(net.minecraft.world.entity.Entity::discard);
+            cmd(p, "kill @e[type=!player]");
+        });
 
         // ---- the hunters' shotgun
         server(20, p -> {
@@ -472,7 +466,19 @@ public final class Tour {
             p.setPermanentlyInvulnerable(false);
         });
 
-        STEPS.add(new Step(60, () -> { if (MC.player.isDeadOrDying()) MC.player.respawn(); }));
+        // ---- signed up, then died: the hunt must stand him up properly
+        server(20, p -> {
+            p.setPermanentlyInvulnerable(false);
+            p.setHealth(20);
+            p.hurtServer(p.level(), p.damageSources().genericKill(), 1000);
+        });
+        server(100, p -> {
+            boolean dead = p.isDeadOrDying();
+            ServerPlayer q = Hunt.alive(p);
+            stood = dead && q != p && q.isAlive();
+        });
+        server(5, p -> check("a hunter who lay dead is stood up and can be hurt again", stood && p.isAlive() && p.connection.hasClientLoaded()
+            && p.hurtServer(p.level(), p.damageSources().generic(), 1), stood + " " + p.isAlive() + " " + p.connection.hasClientLoaded() + " " + p.getHealth()));
 
         // ---- hunt against the boss
         server(5, p -> {
@@ -581,13 +587,7 @@ public final class Tour {
         server(20, p -> {
             Form.data(p).putInt("exposed", 200);
             p.damageCooldownTime = 0;
-            var blow = p.damageSources().playerAttack(hunter);
-            System.out.println("TOUR note before emerge=" + Form.live(p).emerge + " invTo=" + p.isInvulnerableTo(p.level(), blow) + " changing=" + p.isChangingDimension()
-                + " loaded=" + p.connection.hasClientLoaded() + " ability=" + p.getAbilities().invulnerable + " dying=" + p.isDeadOrDying() + " hp=" + p.getHealth()
-                + " cool=" + p.damageCooldownTime + " using=" + p.isUsingItem() + " blocking=" + p.isBlocking() + " hunterDamage=" + Hunt.hunterDamage(hunter, p));
-            boolean hit = p.hurtServer(p.level(), blow, 5000);
-            System.out.println("TOUR note core blow landed=" + hit + " canHarm=" + p.canHarmPlayer(hunter) + " invulnerable=" + p.isInvulnerable()
-                + " temp=" + p.isTemporarilyInvulnerable() + " exposed=" + Form.exposed(p) + " mode=" + p.gameMode() + " hunterWorld=" + hunter.level().dimension().identifier());
+            p.hurtServer(p.level(), p.damageSources().playerAttack(hunter), 5000);
         });
         server(20, p -> check("hunters win by the Core, prey survives", p.isAlive() && !Form.active(p)
             && p.level().dimension() == net.minecraft.world.level.Level.OVERWORLD, p.getHealth() + " " + p.level().dimension()));

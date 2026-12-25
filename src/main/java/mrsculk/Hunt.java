@@ -150,6 +150,7 @@ final class Hunt {
         for (UUID u : hunters) {
             ServerPlayer p = s.getPlayerList().getPlayer(u);
             if (p == null) continue;
+            p = alive(p);
             enter(p, Arena.spawn(l, (i % 3 - 1) * 2 + 0.5, 72.5 - i / 3 * 2), 180);
             i++;
             lives.put(u, Cfg.HUNT_LIVES.get());
@@ -165,6 +166,7 @@ final class Hunt {
                 finish(s, true);
                 return;
             }
+            m = alive(m);
             enter(m, Arena.spawn(l, 0.5, -40.5), 0);
             m.getPersistentData().getCompoundOrEmpty(HOME).put("form", Form.data(m).copy());
             Form.become(m);
@@ -408,6 +410,18 @@ final class Hunt {
         for (UUID u : hunters) if (s.getPlayerList().getPlayer(u) instanceof ServerPlayer p) l.add(p);
         if (monster != null && s.getPlayerList().getPlayer(monster) instanceof ServerPlayer m) l.add(m);
         return l;
+    }
+
+    /**
+     * Someone who signed up and then died is still on his death screen when the hunt starts. Healing him there would leave
+     * the server waiting for a respawn that never comes, and since 26.x it lets nothing hurt such a player: so he is
+     * stood up exactly the way his own Respawn button would do it.
+     */
+    static ServerPlayer alive(ServerPlayer p) {
+        if (!p.isDeadOrDying()) return p;
+        p.connection.handleClientCommand(new net.minecraft.network.protocol.game.ServerboundClientCommandPacket(
+            net.minecraft.network.protocol.game.ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
+        return p.connection.player;
     }
 
     private static void enter(ServerPlayer p, Vec3 at, float yaw) {
