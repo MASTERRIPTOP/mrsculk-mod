@@ -77,6 +77,15 @@ public final class Tour {
         })));
     }
 
+    /** While the only player lies dead the game unloads everything around him, a boss included: it comes back with him. */
+    private static void sweep() {
+        for (int i = 0; i < 3; i++) server(20, p -> {
+            p.setPermanentlyInvulnerable(true);
+            p.level().getEntitiesOfClass(Boss.class, p.getBoundingBox().inflate(256)).forEach(net.minecraft.world.entity.Entity::discard);
+            cmd(p, "kill @e[type=!player]");
+        });
+    }
+
     private static void check(String name, boolean ok, Object got) {
         System.out.println("TOUR " + (ok ? "PASS " : "FAIL ") + name + " [" + got + "]");
     }
@@ -424,11 +433,7 @@ public final class Tour {
         });
         STEPS.add(new Step(10, () -> { if (MC.player.isDeadOrDying()) MC.player.respawn(); }));
         // While the only player lay dead the game unloaded everything around him, the boss included: it is back with him.
-        for (int i = 0; i < 3; i++) server(20, p -> {
-            p.setPermanentlyInvulnerable(true);
-            p.level().getEntitiesOfClass(Boss.class, p.getBoundingBox().inflate(256)).forEach(net.minecraft.world.entity.Entity::discard);
-            cmd(p, "kill @e[type=!player]");
-        });
+        sweep();
 
         // ---- the hunters' shotgun
         server(20, p -> {
@@ -467,18 +472,20 @@ public final class Tour {
         });
 
         // ---- signed up, then died: the hunt must stand him up properly
-        server(20, p -> {
-            p.setPermanentlyInvulnerable(false);
-            p.setHealth(20);
-            p.hurtServer(p.level(), p.damageSources().genericKill(), 1000);
-        });
         server(100, p -> {
+            if (p.isAlive()) p.hurtServer(p.level(), p.damageSources().genericKill(), 1000);
+        });
+        server(2, p -> {
             boolean dead = p.isDeadOrDying();
             ServerPlayer q = Hunt.alive(p);
             stood = dead && q != p && q.isAlive();
         });
-        server(5, p -> check("a hunter who lay dead is stood up and can be hurt again", stood && p.isAlive() && p.connection.hasClientLoaded()
-            && p.hurtServer(p.level(), p.damageSources().generic(), 1), stood + " " + p.isAlive() + " " + p.connection.hasClientLoaded() + " " + p.getHealth()));
+        sweep();
+        server(5, p -> {
+            p.setPermanentlyInvulnerable(false);
+            check("a hunter who lay dead is stood up and can be hurt again", stood && p.isAlive() && p.connection.hasClientLoaded()
+                && p.hurtServer(p.level(), p.damageSources().generic(), 1), stood + " " + p.isAlive() + " " + p.connection.hasClientLoaded() + " " + p.getHealth());
+        });
 
         // ---- hunt against the boss
         server(5, p -> {
