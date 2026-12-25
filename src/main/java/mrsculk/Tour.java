@@ -37,6 +37,16 @@ public final class Tour {
 
     public static void start() {
         script();
+        net.minecraftforge.event.entity.living.LivingDeathEvent.BUS.addListener((net.minecraftforge.event.entity.living.LivingDeathEvent e) -> {
+            if (e.getEntity() instanceof ServerPlayer p) {
+                var k = e.getSource().getEntity();
+                System.out.println("TOUR note death of player hp=" + p.getHealth() + " by " + e.getSource().type().msgId() + " from " + k
+                    + (k == null ? "" : " age=" + k.tickCount + " removed=" + k.isRemoved() + " same=" + (k == boss) + " dist=" + k.distanceTo(p))
+                    + " bosses=" + p.level().getEntitiesOfClass(Boss.class, p.getBoundingBox().inflate(200)).size() + " steps left " + STEPS.size()
+                    + " inv=" + p.isInvulnerable() + " mode=" + p.gameMode());
+            }
+            return false;
+        });
         TickEvent.ClientTickEvent.Post.BUS.addListener(e -> {
             if (MC.player == null || MC.gui.screen() != null && MC.player.tickCount < 40) {
                 if (++idle % 100 == 0) System.out.println("TOUR waiting on " + MC.gui.screen());
@@ -461,6 +471,8 @@ public final class Tour {
             cmd(p, "kill @e[type=!player]");
             p.setPermanentlyInvulnerable(false);
         });
+
+        STEPS.add(new Step(60, () -> { if (MC.player.isDeadOrDying()) MC.player.respawn(); }));
 
         // ---- hunt against the boss
         server(5, p -> {
