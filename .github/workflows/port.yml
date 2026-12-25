@@ -79,7 +79,7 @@ jobs:
           curl -fsSL -o inst.jar https://maven.minecraftforge.net/net/minecraftforge/forge/$F/forge-$F-installer.jar
           java -jar inst.jar --installServer > install.log 2>&1 || tail -30 install.log
           ls; mkdir -p mods && cp ../build/libs/*.jar mods/ && echo eula=true > eula.txt
-          printf 'online-mode=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\nenforce-secure-profile=false\nview-distance=6\n' > server.properties
+          printf 'online-mode=false\nwhite-list=false\nenforce-whitelist=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\nenforce-secure-profile=false\nview-distance=6\n' > server.properties
           mkfifo in
           ( if [ -f run.sh ]; then bash run.sh --nogui; else java -jar forge-*-shim.jar --nogui; fi < in > server.log 2>&1; echo STOPPED >> server.log ) &
           exec 3> in

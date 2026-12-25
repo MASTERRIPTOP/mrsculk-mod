@@ -21,7 +21,10 @@
       "can_set_spawn": "never",
       "can_sleep": "never",
       "destroy_on_use": false
-    }
+    },
+    "minecraft:visual/ambient_light_color": "#4a6670",
+    "minecraft:visual/sky_light_color": "#2f5f6a",
+    "minecraft:visual/sky_light_factor": 0.0
   },
   "coordinate_scale": 1.0,
   "has_ceiling": false,
