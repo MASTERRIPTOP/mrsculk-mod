@@ -145,7 +145,7 @@ final class Hunt {
         bellWait = new int[Arena.BELLS.size()];
         lives.clear();
         ticks = Cfg.HUNT_MINUTES.get() * 1200;
-        timer = new ServerBossEvent(Component.empty(), BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.PROGRESS);
+        timer = new ServerBossEvent(java.util.UUID.randomUUID(), Component.empty(), BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.PROGRESS);
         int i = 0;
         for (UUID u : hunters) {
             ServerPlayer p = s.getPlayerList().getPlayer(u);
@@ -302,13 +302,13 @@ final class Hunt {
         bow.set(DataComponents.ITEM_NAME, Component.translatable("item.mrsculk.kit_bow"));
         for (ItemStack s : List.of(lent(new ItemStack(MrSculk.SHOTGUN.get())), sword, bow, lent(new ItemStack(Items.SHIELD)), lent(new ItemStack(Items.ARROW, 64)),
             lent(new ItemStack(Items.COOKED_BEEF, 16)), lent(new ItemStack(Items.GOLDEN_APPLE, 3))))
-            if (!p.getInventory().add(s)) p.drop(s, false);
+            MrSculk.hand(p, s);
         ItemStack[] armour = {new ItemStack(Items.IRON_HELMET), new ItemStack(Items.IRON_CHESTPLATE), new ItemStack(Items.IRON_LEGGINGS), new ItemStack(Items.IRON_BOOTS)};
         EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
         for (int i = 0; i < 4; i++) {
             ItemStack a = lent(armour[i]);
             if (p.getItemBySlot(slots[i]).isEmpty()) p.setItemSlot(slots[i], a);
-            else if (!p.getInventory().add(a)) p.drop(a, false);
+            else MrSculk.hand(p, a);
         }
     }
 
@@ -364,7 +364,7 @@ final class Hunt {
             p.level().playSound(null, p.blockPosition(), won ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.WARDEN_DEATH, SoundSource.PLAYERS, 1f, 1f);
             if (won) {
                 ItemStack prize = new ItemStack(Items.ECHO_SHARD, 4);
-                if (!p.getInventory().add(prize)) p.drop(prize, false);
+                MrSculk.hand(p, prize);
                 p.giveExperiencePoints(300);
             }
         }
@@ -392,7 +392,7 @@ final class Hunt {
                 if (e instanceof ItemEntity item && !all.isEmpty() && !isLent(item.getItem())) {
                     ServerPlayer p = all.get(i++ % all.size());
                     ItemStack s2 = item.getItem().copy();
-                    if (!p.getInventory().add(s2)) p.drop(s2, false);
+                    MrSculk.hand(p, s2);
                 }
                 e.discard();
             }

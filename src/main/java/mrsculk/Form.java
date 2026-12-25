@@ -45,7 +45,7 @@ public final class Form {
     static final class Live {
         final int[] cooldown = new int[Abilities.COUNT];
         /** Core, souls and mass, shown with the game's own bar so the mod draws nothing over the HUD itself. */
-        final ServerBossEvent bar = new ServerBossEvent(Component.empty(), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.PROGRESS);
+        final ServerBossEvent bar = new ServerBossEvent(java.util.UUID.randomUUID(), Component.empty(), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.PROGRESS);
         int emerge, storm, sinceHurt = 9999;
         boolean dirty = true;
     }
@@ -352,7 +352,7 @@ public final class Form {
             for (int i = 35; i >= 0 && free < 0; i--)
                 if (i != p.getInventory().getSelectedSlot() && p.getInventory().getItem(i).isEmpty()) free = i;
             if (free >= 0) p.getInventory().setItem(free, s);
-            else p.drop(s, false);
+            else MrSculk.hand(p, s);
             p.sendSystemMessage(Component.translatable("msg.mrsculk.totem"));
         }
     }

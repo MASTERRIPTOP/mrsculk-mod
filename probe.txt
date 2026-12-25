@@ -1,5 +1,0 @@
-data data/minecraft/loot_table/chests/ancient_city.json
-javap net.minecraft.server.level.ServerBossEvent
-javap net.minecraft.world.BossEvent
-javap net.minecraft.world.entity.player.Player
-javap net.minecraft.world.entity.LivingEntity

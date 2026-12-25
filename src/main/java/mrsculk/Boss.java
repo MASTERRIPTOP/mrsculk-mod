@@ -47,7 +47,7 @@ import net.minecraft.world.phys.Vec3;
 public final class Boss extends Monster {
     static final String MINION = "mrsculk_minion";
 
-    private final ServerBossEvent bar = new ServerBossEvent(Component.translatable("entity.mrsculk.boss"),
+    private final ServerBossEvent bar = new ServerBossEvent(java.util.UUID.randomUUID(), Component.translatable("entity.mrsculk.boss"),
         BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.NOTCHED_12);
     private final Map<String, Float> adapt = new HashMap<>();
     private final List<Spike> spikes = new ArrayList<>();

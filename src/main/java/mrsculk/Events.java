@@ -14,9 +14,6 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.storage.loot.LootPool;
-import net.minecraft.world.level.storage.loot.entries.NestedLootTable;
-import net.minecraftforge.event.LootTableLoadEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
@@ -55,7 +52,6 @@ final class Events {
         });
         TickEvent.ServerTickEvent.Post.BUS.addListener(e -> Hunt.flush(e.server()));
         RegisterCommandsEvent.BUS.addListener(Events::commands);
-        LootTableLoadEvent.BUS.addListener(Events::loot);
     }
 
     private static void playerTick(TickEvent.PlayerTickEvent.Post e) {
@@ -125,12 +121,6 @@ final class Events {
         return t.getUUID().equals(owner) || owner.equals(Infection.owner(t));
     }
 
-    /** Lets the ancient city itself hold journals and, rarely, a Core. */
-    private static void loot(LootTableLoadEvent e) {
-        if (!e.getName().toString().equals("minecraft:chests/ancient_city")) return;
-        e.getTable().addPool(LootPool.lootPool().name("mrsculk")
-            .add(NestedLootTable.lootTableReference(ResourceKey.create(Registries.LOOT_TABLE, MrSculk.id("inject/ancient_city")))).build());
-    }
 
     private static void commands(RegisterCommandsEvent e) {
         java.util.function.Predicate<CommandSourceStack> op = Commands.hasPermission(Commands.LEVEL_GAMEMASTERS);

@@ -85,6 +85,11 @@ public final class MrSculk {
             .fireResistant().rarity(Rarity.RARE)));
     }
 
+    /** Into the inventory, or onto the ground at the player's feet when it is full. */
+    static void hand(net.minecraft.world.entity.player.Player p, net.minecraft.world.item.ItemStack s) {
+        if (!p.getInventory().add(s)) p.level().addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(p.level(), p.getX(), p.getY(), p.getZ(), s));
+    }
+
     /** Tells the client at once that something was thrown; a player does not learn of it otherwise. */
     static void jolt(net.minecraft.world.entity.Entity e) {
         e.needsSync = true;
