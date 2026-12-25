@@ -32,6 +32,6 @@ jobs:
           while read kind arg; do
             case $kind in
               find) echo "=====FIND $arg"; grep -E "/$arg"'([$][A-Za-z0-9_]+)?[.]class$' classes.txt | head -20;;
-              javap) echo "=====JAVAP $arg"; javap -cp $jar:$forge -p $arg 2>&1 | head -${LINES_MAX:-120};;
+              javap) echo "=====JAVAP $arg"; javap -cp $jar:$forge -p $arg 2>&1 | head -700;;
             esac
           done < probe.txt
